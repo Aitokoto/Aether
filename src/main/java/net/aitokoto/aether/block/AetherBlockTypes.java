@@ -39,8 +39,6 @@ public final class AetherBlockTypes {
     public static BlockType<?> GOLDEN_OAK_LEAVES;
     public static BlockType<?> CRYSTAL_LEAVES;
     public static BlockType<?> CRYSTAL_FRUIT_LEAVES;
-
-    // Plants
     public static BlockType<?> BERRY_BUSH;
 
     private AetherBlockTypes() {}

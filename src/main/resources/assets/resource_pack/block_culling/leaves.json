@@ -11,7 +11,8 @@
                     "bone": "leaves",
                     "cube": 0,
                     "face": "up"
-                }
+                },
+                "condition": "same_culling_layer"
             },
             {
                 "direction": "down",
@@ -19,8 +20,7 @@
                     "bone": "leaves",
                     "cube": 0,
                     "face": "down"
-                },
-                "condition": "same_culling_layer"
+                }
             },
             {
                 "direction": "north",

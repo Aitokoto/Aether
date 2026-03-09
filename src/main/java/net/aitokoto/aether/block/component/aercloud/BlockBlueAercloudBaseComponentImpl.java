@@ -16,9 +16,8 @@ public class BlockBlueAercloudBaseComponentImpl extends BlockAercloudBaseCompone
 
     @Override
     public void onEntityFallOn(Entity entity, Block block) {
-        if (entity instanceof EntityPhysicsComponent physics && physics.computeMovementServerSide()) {
-            var lastMotion = physics.getLastMotion();
-            physics.setMotion(lastMotion.x(), -lastMotion.y(), lastMotion.z());
+        if (entity instanceof EntityPhysicsComponent physics) {
+            physics.addMotion(0, 1.5, 0);
         }
     }
 }

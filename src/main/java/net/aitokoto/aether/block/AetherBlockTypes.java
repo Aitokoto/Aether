@@ -110,7 +110,7 @@ public final class AetherBlockTypes {
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
                         BlockStateData.builder()
                                 .hardness(0.5f)
-                                .friction(1.1f)
+                                .friction(1.0f)
                                 .build()
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("quicksoil"))

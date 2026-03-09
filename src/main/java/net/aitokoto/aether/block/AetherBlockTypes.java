@@ -50,7 +50,6 @@ public final class AetherBlockTypes {
         initAerclouds();
         initLogs();
         initLeaves();
-        initPlants();
     }
 
     private static void initTerrain() {
@@ -216,13 +215,20 @@ public final class AetherBlockTypes {
                 .lightDampening(1)
                 .build();
 
+        var leavesGeometry = BlockStateDefinition.Geometry.builder()
+                .identifier("geometry.aether.leaves")
+                .culling("aether:culling.leaves")
+                .cullingLayer("minecraft:culling_layer.leaves")
+                .build();
+
         SKYROOT_LEAVES = AllayBlockType
                 .builder(BlockBehaviorImpl.class)
                 .identifier("aether:skyroot_leaves")
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(leavesData))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
-                                .materials(Materials.builder().any(MaterialInstance.alphaTest("skyroot_leaves")))
+                                .geometry(leavesGeometry)
+                                .materials(Materials.builder().any(MaterialInstance.of("skyroot_leaves", BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)))
                                 .build()
                 ))
                 .build();
@@ -233,7 +239,8 @@ public final class AetherBlockTypes {
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(leavesData))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
-                                .materials(Materials.builder().any(MaterialInstance.alphaTest("golden_oak_leaves")))
+                                .geometry(leavesGeometry)
+                                .materials(Materials.builder().any(MaterialInstance.of("golden_oak_leaves", BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)))
                                 .build()
                 ))
                 .build();
@@ -244,7 +251,8 @@ public final class AetherBlockTypes {
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(leavesData))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
-                                .materials(Materials.builder().any(MaterialInstance.alphaTest("crystal_leaves")))
+                                .geometry(leavesGeometry)
+                                .materials(Materials.builder().any(MaterialInstance.of("crystal_leaves", BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)))
                                 .build()
                 ))
                 .build();
@@ -255,13 +263,12 @@ public final class AetherBlockTypes {
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(leavesData))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
-                                .materials(Materials.builder().any(MaterialInstance.alphaTest("crystal_fruit_leaves")))
+                                .geometry(leavesGeometry)
+                                .materials(Materials.builder().any(MaterialInstance.of("crystal_fruit_leaves", BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)))
                                 .build()
                 ))
                 .build();
-    }
 
-    private static void initPlants() {
         BERRY_BUSH = AllayBlockType
                 .builder(BlockBehaviorImpl.class)
                 .identifier("aether:berry_bush")
@@ -274,7 +281,8 @@ public final class AetherBlockTypes {
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
-                                .materials(Materials.builder().any(MaterialInstance.alphaTest("berry_bush")))
+                                .geometry(leavesGeometry)
+                                .materials(Materials.builder().any(MaterialInstance.of("berry_bush", BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)))
                                 .build()
                 ))
                 .build();

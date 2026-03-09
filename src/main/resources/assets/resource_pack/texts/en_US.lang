@@ -1,0 +1,16 @@
+tile.aether:aether_grass_block.name=Aether Grass Block
+tile.aether:aether_dirt.name=Aether Dirt
+tile.aether:holystone.name=Holystone
+tile.aether:icestone.name=Icestone
+tile.aether:quicksoil.name=Quicksoil
+tile.aether:cold_aercloud.name=Cold Aercloud
+tile.aether:blue_aercloud.name=Blue Aercloud
+tile.aether:golden_aercloud.name=Golden Aercloud
+tile.aether:skyroot_log.name=Skyroot Log
+tile.aether:golden_oak_log.name=Golden Oak Log
+tile.aether:skyroot_leaves.name=Skyroot Leaves
+tile.aether:golden_oak_leaves.name=Golden Oak Leaves
+tile.aether:crystal_leaves.name=Crystal Leaves
+tile.aether:crystal_fruit_leaves.name=Crystal Fruit Leaves
+tile.aether:berry_bush.name=Berry Bush
+itemGroup.name.aether=The Aether

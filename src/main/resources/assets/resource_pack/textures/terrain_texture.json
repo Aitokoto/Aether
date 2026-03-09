@@ -1,0 +1,62 @@
+{
+  "resource_pack_name": "aether",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "aether_grass_block_top": {
+      "textures": "textures/blocks/aether_grass_block_top"
+    },
+    "aether_grass_block_side": {
+      "textures": "textures/blocks/aether_grass_block_side"
+    },
+    "aether_dirt": {
+      "textures": "textures/blocks/aether_dirt"
+    },
+    "holystone": {
+      "textures": "textures/blocks/holystone"
+    },
+    "icestone": {
+      "textures": "textures/blocks/icestone"
+    },
+    "quicksoil": {
+      "textures": "textures/blocks/quicksoil"
+    },
+    "cold_aercloud": {
+      "textures": "textures/blocks/cold_aercloud"
+    },
+    "blue_aercloud": {
+      "textures": "textures/blocks/blue_aercloud"
+    },
+    "golden_aercloud": {
+      "textures": "textures/blocks/golden_aercloud"
+    },
+    "skyroot_log_side": {
+      "textures": "textures/blocks/skyroot_log_side"
+    },
+    "skyroot_log_top": {
+      "textures": "textures/blocks/skyroot_log_top"
+    },
+    "golden_oak_log_side": {
+      "textures": "textures/blocks/golden_oak_log_side"
+    },
+    "golden_oak_log_top": {
+      "textures": "textures/blocks/golden_oak_log_top"
+    },
+    "skyroot_leaves": {
+      "textures": "textures/blocks/skyroot_leaves"
+    },
+    "golden_oak_leaves": {
+      "textures": "textures/blocks/golden_oak_leaves"
+    },
+    "crystal_leaves": {
+      "textures": "textures/blocks/crystal_leaves"
+    },
+    "crystal_fruit_leaves": {
+      "textures": "textures/blocks/crystal_fruit_leaves"
+    },
+    "berry_bush": {
+      "textures": "textures/blocks/berry_bush"
+    }
+  }
+}

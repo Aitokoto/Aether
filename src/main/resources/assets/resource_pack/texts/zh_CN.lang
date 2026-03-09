@@ -1,0 +1,16 @@
+tile.aether:aether_grass_block.name=空叶草方块
+tile.aether:aether_dirt.name=天壤
+tile.aether:holystone.name=圣石
+tile.aether:icestone.name=冰石
+tile.aether:quicksoil.name=速沙
+tile.aether:cold_aercloud.name=寒风境云
+tile.aether:blue_aercloud.name=天蓝境云
+tile.aether:golden_aercloud.name=金黄境云
+tile.aether:skyroot_log.name=天根原木
+tile.aether:golden_oak_log.name=金琥珀原木
+tile.aether:skyroot_leaves.name=天根树叶
+tile.aether:golden_oak_leaves.name=金琥珀树叶
+tile.aether:crystal_leaves.name=水晶树叶
+tile.aether:crystal_fruit_leaves.name=结实的水晶树叶
+tile.aether:berry_bush.name=蓝莓灌木
+itemGroup.name.aether=天境往事

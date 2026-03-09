@@ -1,0 +1,48 @@
+{
+  "format_version": [1, 1, 0],
+  "aether:aether_grass_block": {
+    "sound": "grass"
+  },
+  "aether:aether_dirt": {
+    "sound": "gravel"
+  },
+  "aether:holystone": {
+    "sound": "stone"
+  },
+  "aether:icestone": {
+    "sound": "stone"
+  },
+  "aether:quicksoil": {
+    "sound": "sand"
+  },
+  "aether:cold_aercloud": {
+    "sound": "cloth"
+  },
+  "aether:blue_aercloud": {
+    "sound": "cloth"
+  },
+  "aether:golden_aercloud": {
+    "sound": "cloth"
+  },
+  "aether:skyroot_log": {
+    "sound": "wood"
+  },
+  "aether:golden_oak_log": {
+    "sound": "wood"
+  },
+  "aether:skyroot_leaves": {
+    "sound": "grass"
+  },
+  "aether:golden_oak_leaves": {
+    "sound": "grass"
+  },
+  "aether:crystal_leaves": {
+    "sound": "glass"
+  },
+  "aether:crystal_fruit_leaves": {
+    "sound": "glass"
+  },
+  "aether:berry_bush": {
+    "sound": "grass"
+  }
+}

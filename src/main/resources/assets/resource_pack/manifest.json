@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "The Aether",
+    "description": "Aether mod for Allay platform",
+    "uuid": "d3b0e4a2-7c1f-4b8a-9e5d-2f6a8c3b1d0e",
+    "version": [0, 1, 0],
+    "min_engine_version": [1, 21, 0]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "a1c2d3e4-5f6a-7b8c-9d0e-1f2a3b4c5d6e",
+      "version": [0, 1, 0]
+    }
+  ]
+}

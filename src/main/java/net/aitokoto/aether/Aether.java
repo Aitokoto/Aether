@@ -1,6 +1,7 @@
 package net.aitokoto.aether;
 
 import net.aitokoto.aether.block.AetherBlockTypes;
+import net.aitokoto.aether.world.AetherWorldGeneration;
 import org.allaymc.api.block.type.BlockType;
 import org.allaymc.api.item.creative.CreativeItemGroup;
 import org.allaymc.api.plugin.Plugin;
@@ -11,7 +12,8 @@ public class Aether extends Plugin {
     @Override
     public void onLoad() {
         AetherBlockTypes.init();
-        pluginLogger.info("Aether blocks registered!");
+        AetherWorldGeneration.init();
+        pluginLogger.info("Aether blocks and world generator registered!");
     }
 
     @Override

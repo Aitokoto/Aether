@@ -117,7 +117,7 @@ public final class AetherBlockTypes {
 
     private static void initAerclouds() {
         var aercloudData = BlockStateData.builder()
-                .hardness(0.3f)
+                .hardness(0f)
                 .isSolid(false)
                 .lightDampening(3)
                 .build();

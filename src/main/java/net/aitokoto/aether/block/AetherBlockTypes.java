@@ -1,11 +1,11 @@
 package net.aitokoto.aether.block;
 
+import net.aitokoto.aether.block.component.aercloud.BlockAercloudBaseComponentImpl;
 import org.allaymc.api.block.data.BlockFace;
 import org.allaymc.api.block.data.BlockStateData;
 import org.allaymc.api.block.property.enums.PillarAxis;
 import org.allaymc.api.block.property.type.BlockPropertyTypes;
 import org.allaymc.api.block.type.BlockType;
-import org.allaymc.api.math.voxelshape.VoxelShape;
 import org.allaymc.server.block.component.BlockStateDataComponentImpl;
 import org.allaymc.server.block.impl.BlockBehaviorImpl;
 import org.allaymc.server.block.type.AllayBlockType;
@@ -14,7 +14,7 @@ import org.allaymc.server.block.type.BlockStateDefinition.MaterialInstance;
 import org.allaymc.server.block.type.BlockStateDefinition.Materials;
 import org.allaymc.server.block.type.BlockStateDefinition.Transformation;
 import org.allaymc.server.block.type.CustomBlockDefinitionGenerator;
-import net.aitokoto.aether.block.component.BlockBlueAercloudBaseComponentImpl;
+import net.aitokoto.aether.block.component.aercloud.BlockBlueAercloudBaseComponentImpl;
 
 public final class AetherBlockTypes {
 
@@ -139,13 +139,13 @@ public final class AetherBlockTypes {
                 .hardness(0.3f)
                 .friction(0.6f)
                 .isSolid(false)
-                .collisionShape(VoxelShape.EMPTY)
                 .lightDampening(3)
                 .build();
 
         COLD_AERCLOUD = AllayBlockType
                 .builder(BlockBehaviorImpl.class)
                 .identifier("aether:cold_aercloud")
+                .setBaseComponentSupplier(BlockAercloudBaseComponentImpl::new)
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(aercloudData))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
@@ -169,6 +169,7 @@ public final class AetherBlockTypes {
         GOLDEN_AERCLOUD = AllayBlockType
                 .builder(BlockBehaviorImpl.class)
                 .identifier("aether:golden_aercloud")
+                .setBaseComponentSupplier(BlockAercloudBaseComponentImpl::new)
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(aercloudData))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
@@ -291,7 +292,6 @@ public final class AetherBlockTypes {
                                 .hardness(0.2f)
                                 .friction(0.6f)
                                 .isSolid(false)
-                                .collisionShape(VoxelShape.EMPTY)
                                 .lightDampening(0)
                                 .build()
                 ))

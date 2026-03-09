@@ -60,9 +60,6 @@ public final class AetherBlockTypes {
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
                         BlockStateData.builder()
                                 .hardness(0.6f)
-                                .friction(0.6f)
-                                .isSolid(true)
-                                .lightDampening(15)
                                 .build()
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
@@ -81,9 +78,6 @@ public final class AetherBlockTypes {
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
                         BlockStateData.builder()
                                 .hardness(0.5f)
-                                .friction(0.6f)
-                                .isSolid(true)
-                                .lightDampening(15)
                                 .build()
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("aether_dirt"))
@@ -95,10 +89,6 @@ public final class AetherBlockTypes {
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
                         BlockStateData.builder()
                                 .hardness(1.5f)
-                                .friction(0.6f)
-                                .isSolid(true)
-                                .lightDampening(15)
-                                .requiresCorrectToolForDrops(true)
                                 .build()
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("holystone"))
@@ -110,10 +100,6 @@ public final class AetherBlockTypes {
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
                         BlockStateData.builder()
                                 .hardness(3.0f)
-                                .friction(0.6f)
-                                .isSolid(true)
-                                .lightDampening(15)
-                                .requiresCorrectToolForDrops(true)
                                 .build()
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("icestone"))
@@ -126,8 +112,6 @@ public final class AetherBlockTypes {
                         BlockStateData.builder()
                                 .hardness(0.5f)
                                 .friction(1.1f)
-                                .isSolid(true)
-                                .lightDampening(15)
                                 .build()
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("quicksoil"))
@@ -137,7 +121,6 @@ public final class AetherBlockTypes {
     private static void initAerclouds() {
         var aercloudData = BlockStateData.builder()
                 .hardness(0.3f)
-                .friction(0.6f)
                 .isSolid(false)
                 .lightDampening(3)
                 .build();
@@ -182,9 +165,6 @@ public final class AetherBlockTypes {
     private static void initLogs() {
         var logData = BlockStateData.builder()
                 .hardness(2.0f)
-                .friction(0.6f)
-                .isSolid(true)
-                .lightDampening(15)
                 .build();
 
         SKYROOT_LOG = AllayBlockType
@@ -233,8 +213,6 @@ public final class AetherBlockTypes {
     private static void initLeaves() {
         var leavesData = BlockStateData.builder()
                 .hardness(0.2f)
-                .friction(0.6f)
-                .isSolid(true)
                 .lightDampening(1)
                 .build();
 
@@ -290,7 +268,6 @@ public final class AetherBlockTypes {
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
                         BlockStateData.builder()
                                 .hardness(0.2f)
-                                .friction(0.6f)
                                 .isSolid(false)
                                 .lightDampening(0)
                                 .build()

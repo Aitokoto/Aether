@@ -7,6 +7,7 @@ import org.allaymc.api.world.feature.WorldFeatureContext;
 import org.allaymc.server.world.feature.tree.TreeWorldFeature;
 
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.random.RandomGenerator;
 
 /**
  * Skyroot tree feature - standard Aether tree, similar to oak.
@@ -36,8 +37,11 @@ public class SkyrootTreeFeature extends TreeWorldFeature {
 
     @Override
     public boolean place(WorldFeatureContext context, int x, int y, int z) {
-        var random = ThreadLocalRandom.current();
-        int height = calculateHeight();
+        return place(context, x, y, z, ThreadLocalRandom.current());
+    }
+
+    public boolean place(WorldFeatureContext context, int x, int y, int z, RandomGenerator random) {
+        int height = sampleHeight(random);
 
         if (!canGenerate(context, x, y, z, height)) {
             return false;
@@ -73,5 +77,9 @@ public class SkyrootTreeFeature extends TreeWorldFeature {
 
         placeLeaves(context, x, y + height, z);
         return true;
+    }
+
+    private int sampleHeight(RandomGenerator random) {
+        return minHeight + random.nextInt(maxHeight - minHeight + 1);
     }
 }

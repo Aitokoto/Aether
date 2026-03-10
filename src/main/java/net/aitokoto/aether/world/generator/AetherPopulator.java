@@ -4,7 +4,6 @@ import net.aitokoto.aether.block.AetherBlockTypes;
 import net.aitokoto.aether.world.feature.tree.CrystalTreeFeature;
 import net.aitokoto.aether.world.feature.tree.GoldenOakTreeFeature;
 import net.aitokoto.aether.world.feature.tree.SkyrootTreeFeature;
-import net.aitokoto.aether.world.noise.SimplexNoise;
 import org.allaymc.api.block.type.BlockState;
 import org.allaymc.api.block.type.BlockTypes;
 import org.allaymc.api.world.chunk.UnsafeChunk;
@@ -12,7 +11,7 @@ import org.allaymc.api.world.feature.WorldFeatureContext;
 import org.allaymc.api.world.generator.context.PopulateContext;
 import org.allaymc.api.world.generator.function.Populator;
 
-import java.util.concurrent.ThreadLocalRandom;
+import java.util.Random;
 
 /**
  * Populator for the Aether dimension.
@@ -21,15 +20,24 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public class AetherPopulator implements Populator {
 
-    // Noise for tree density variation (simulates MCJE biome-based tree counts)
-    private final SimplexNoise treeDensityNoise;
+    private static final long QUICKSOIL_SALT = 0x11A3_4F2DL;
+    private static final long LAKE_SALT = 0x24C8_75B1L;
+    private static final long SPRING_SALT = 0x39D1_62E4L;
+    private static final long ORE_SALT = 0x4AB7_90F3L;
+    private static final long TREE_SALT = 0x58E2_14C7L;
+    private static final long AERCLOUD_SALT = 0x6CF9_5AA2L;
+    private static final long CRYSTAL_ISLAND_SALT = 0x7D04_C31BL;
+
+    private final long worldSeed;
+    private final AetherBiomeSampler biomeSampler;
 
     private SkyrootTreeFeature skyrootTree;
     private GoldenOakTreeFeature goldenOakTree;
     private CrystalTreeFeature crystalTree;
 
     public AetherPopulator(long seed) {
-        this.treeDensityNoise = new SimplexNoise(seed + 12345L);
+        this.worldSeed = seed;
+        this.biomeSampler = new AetherBiomeSampler(seed);
     }
 
     public void setTreeFeatures(SkyrootTreeFeature skyroot, GoldenOakTreeFeature goldenOak, CrystalTreeFeature crystal) {
@@ -40,34 +48,33 @@ public class AetherPopulator implements Populator {
 
     @Override
     public boolean apply(PopulateContext context) {
-        var random = ThreadLocalRandom.current();
         var chunk = context.getCurrentChunk();
         int chunkX = chunk.getX();
         int chunkZ = chunk.getZ();
         int baseX = chunkX << 4;
         int baseZ = chunkZ << 4;
+        WorldFeatureContext featureContext = new WorldFeatureContext(context.getChunkSource());
 
         // 1. Quicksoil Shelves
-        generateQuicksoilShelves(context, baseX, baseZ, random);
+        generateQuicksoilShelves(context, baseX, baseZ, createFeatureRandom(chunkX, chunkZ, QUICKSOIL_SALT));
 
         // 2. Lakes (before ores, matching MCJE generation order)
-        generateLakes(context, baseX, baseZ, random);
+        generateLakes(context, baseX, baseZ, createFeatureRandom(chunkX, chunkZ, LAKE_SALT));
 
         // 3. Water Springs
-        generateSprings(context, baseX, baseZ, random);
+        generateSprings(context, baseX, baseZ, createFeatureRandom(chunkX, chunkZ, SPRING_SALT));
 
         // 4. Ores
-        generateOres(context, baseX, baseZ, random);
+        generateOres(context, baseX, baseZ, createFeatureRandom(chunkX, chunkZ, ORE_SALT));
 
-        // 5. Trees (noise-based density)
-        WorldFeatureContext featureContext = new WorldFeatureContext(context.getChunkSource());
-        generateTrees(featureContext, baseX, baseZ, random);
+        // 5. Trees (internal biome-driven density; actual chunk biome stays PLAINS for now)
+        generateTrees(featureContext, baseX, baseZ, createFeatureRandom(chunkX, chunkZ, TREE_SALT));
 
         // 6. Aerclouds (small floating clouds)
-        generateAerclouds(context, baseX, baseZ, random);
+        generateAerclouds(context, baseX, baseZ, createFeatureRandom(chunkX, chunkZ, AERCLOUD_SALT));
 
         // 7. Crystal Islands
-        generateCrystalIslands(context, featureContext, baseX, baseZ, random);
+        generateCrystalIslands(context, featureContext, baseX, baseZ, createFeatureRandom(chunkX, chunkZ, CRYSTAL_ISLAND_SALT));
 
         return true;
     }
@@ -78,7 +85,7 @@ public class AetherPopulator implements Populator {
     private static final double SHELF_RADIUS_SQ = 12.0; // radius ~3.464 = sqrt(12)
     private static final int SHELF_RADIUS = 4; // ceil(sqrt(12))
 
-    private void generateQuicksoilShelves(PopulateContext context, int baseX, int baseZ, ThreadLocalRandom random) {
+    private void generateQuicksoilShelves(PopulateContext context, int baseX, int baseZ, Random random) {
         if (random.nextInt(5) != 0) return;
 
         BlockState quicksoil = AetherBlockTypes.QUICKSOIL.getDefaultState();
@@ -114,7 +121,7 @@ public class AetherPopulator implements Populator {
 
     // ---- Ores ----
 
-    private void generateOres(PopulateContext context, int baseX, int baseZ, ThreadLocalRandom random) {
+    private void generateOres(PopulateContext context, int baseX, int baseZ, Random random) {
         // Aether Dirt ore: size=33, count=20, Y=0-128
         for (int i = 0; i < 20; i++) {
             generateOreVein(context, baseX + random.nextInt(16), random.nextInt(128),
@@ -129,7 +136,7 @@ public class AetherPopulator implements Populator {
     }
 
     private void generateOreVein(PopulateContext context, int x, int y, int z,
-                                 BlockState ore, int size, ThreadLocalRandom random) {
+                                 BlockState ore, int size, Random random) {
         float angle = random.nextFloat() * (float) Math.PI;
         double x1 = x + Math.sin(angle) * size / 8.0;
         double x2 = x - Math.sin(angle) * size / 8.0;
@@ -173,41 +180,24 @@ public class AetherPopulator implements Populator {
     }
 
     // ---- Trees ----
-    // MCJE uses biome-based tree counts: Meadow=1, Grove=2-3, Woodland=5-6, Forest=6-7.
-    // We simulate this with noise-based density variation.
-
-    private void generateTrees(WorldFeatureContext featureContext, int baseX, int baseZ, ThreadLocalRandom random) {
+    // Approximate The-Aether biome partitions internally until real custom biome support exists.
+    // Tree density and rare golden oak selection are driven from that partition instead of a standalone threshold noise.
+    private void generateTrees(WorldFeatureContext featureContext, int baseX, int baseZ, Random random) {
         if (skyrootTree == null) return;
 
-        // Use noise to vary tree density (~200-block regions)
-        double densityNoise = treeDensityNoise.noise(baseX * 0.005, 0, baseZ * 0.005);
-        int skyrootCount;
-        if (densityNoise < -0.5) {
-            skyrootCount = 1; // Meadow: sparse
-        } else if (densityNoise < 0.0) {
-            skyrootCount = 2 + random.nextInt(2); // Grove: 2-3
-        } else if (densityNoise < 0.5) {
-            skyrootCount = 5 + random.nextInt(2); // Woodland: 5-6
-        } else {
-            skyrootCount = 6 + random.nextInt(2); // Forest: 6-7
-        }
+        AetherBiomeRegion biomeRegion = biomeSampler.sample(baseX + 8, baseZ + 8);
+        int treeCount = biomeRegion.sampleTreeCount(random);
 
-        for (int i = 0; i < skyrootCount; i++) {
+        for (int i = 0; i < treeCount; i++) {
             int x = baseX + random.nextInt(16);
             int z = baseZ + random.nextInt(16);
             int y = findSurface(featureContext, x, z);
             if (y > 0) {
-                skyrootTree.place(featureContext, x, y, z);
-            }
-        }
-
-        // Golden Oak tree: 1/15 chance, 1 per chunk
-        if (goldenOakTree != null && random.nextInt(15) == 0) {
-            int x = baseX + random.nextInt(16);
-            int z = baseZ + random.nextInt(16);
-            int y = findSurface(featureContext, x, z);
-            if (y > 0) {
-                goldenOakTree.place(featureContext, x, y, z);
+                if (goldenOakTree != null && random.nextFloat() < 0.01F) {
+                    goldenOakTree.place(featureContext, x, y, z, random);
+                } else {
+                    skyrootTree.place(featureContext, x, y, z, random);
+                }
             }
         }
     }
@@ -226,7 +216,7 @@ public class AetherPopulator implements Populator {
     // ---- Aerclouds ----
     // MCJE AercloudFeature: segment-based cloud generation with bounds parameter
 
-    private void generateAerclouds(PopulateContext context, int baseX, int baseZ, ThreadLocalRandom random) {
+    private void generateAerclouds(PopulateContext context, int baseX, int baseZ, Random random) {
         // Cold Aercloud: Y=32-96, 1/7 chance, 16 segments
         if (random.nextInt(7) == 0) {
             generateAercloud(context, baseX + random.nextInt(16), 32 + random.nextInt(64),
@@ -247,7 +237,7 @@ public class AetherPopulator implements Populator {
     }
 
     private void generateAercloud(PopulateContext context, int originX, int originY, int originZ,
-                                  BlockState aercloud, int bounds, ThreadLocalRandom random) {
+                                  BlockState aercloud, int bounds, Random random) {
         boolean direction = random.nextBoolean();
         int posX = originX - random.nextInt(8);
         int posY = originY;
@@ -289,11 +279,9 @@ public class AetherPopulator implements Populator {
     }
 
     // ---- Crystal Islands ----
-    // MCJE CrystalIslandFeature: builds cross-shaped island, then places crystal tree on top.
-    // We build island first so the tree's canGrowOn check finds valid ground.
-
+    // MCJE CrystalIslandFeature attempts the crystal tree first, then backfills the island below it.
     private void generateCrystalIslands(PopulateContext context, WorldFeatureContext featureContext,
-                                        int baseX, int baseZ, ThreadLocalRandom random) {
+                                        int baseX, int baseZ, Random random) {
         if (random.nextInt(50) != 0) return;
         if (crystalTree == null) return;
 
@@ -304,72 +292,45 @@ public class AetherPopulator implements Populator {
         BlockState grass = AetherBlockTypes.AETHER_GRASS_BLOCK.getDefaultState();
         BlockState holystone = AetherBlockTypes.HOLYSTONE.getDefaultState();
 
-        // Cardinal directions (N, S, E, W)
-        int[][] cardinals = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
-        // Diagonal directions (NW, SW, NE, SE)
-        int[][] diagonals = {{-1, -1}, {-1, 1}, {1, -1}, {1, 1}};
-
-        // Build 3-layer cross/plus shaped island FIRST
-        for (int layer = 0; layer < 3; layer++) {
-            BlockState state = layer == 0 ? grass : holystone;
-            int y = cy - layer;
-
-            // Center block
-            context.setBlockState(cx, y, cz, state);
-
-            // 4 cardinal directions at distance 1
-            for (int[] dir : cardinals) {
-                context.setBlockState(cx + dir[0], y, cz + dir[1], state);
-            }
-
-            if (layer != 2) {
-                // 4 cardinal directions at distance 2
-                for (int[] dir : cardinals) {
-                    context.setBlockState(cx + dir[0] * 2, y, cz + dir[1] * 2, state);
-                }
-                // 4 diagonal directions at distance 1
-                for (int[] dir : diagonals) {
-                    context.setBlockState(cx + dir[0], y, cz + dir[1], state);
-                }
-            }
+        if (!crystalTree.placeFloating(featureContext, cx, cy + 1, cz, random)) {
+            return;
         }
 
-        // Place crystal tree on top of the island (cy is the grass layer, tree starts at cy+1)
-        crystalTree.place(featureContext, cx, cy + 1, cz);
+        placeCrystalIslandBase(context, cx, cy, cz, grass, holystone);
     }
 
     // ---- Water Springs ----
     // MCJE SpringFeature: water source in rock face with 4+ rock neighbors and 1 air opening.
     // 30 attempts per chunk, Y=8-128.
 
-    private void generateSprings(PopulateContext context, int baseX, int baseZ, ThreadLocalRandom random) {
+    private void generateSprings(PopulateContext context, int baseX, int baseZ, Random random) {
         for (int i = 0; i < 30; i++) {
             int x = baseX + random.nextInt(16);
             int y = 8 + random.nextInt(120);
             int z = baseZ + random.nextInt(16);
 
             // Block above must be valid rock
-            if (!isAetherRock(context.getBlockState(x, y + 1, z))) continue;
+            if (!isSpringValidBlock(context.getBlockState(x, y + 1, z))) continue;
 
             // requiresBlockBelow: block below must be valid rock
-            if (!isAetherRock(context.getBlockState(x, y - 1, z))) continue;
+            if (!isSpringValidBlock(context.getBlockState(x, y - 1, z))) continue;
 
             // Current position must be air or valid rock (vanilla allows replacing rock)
             BlockState current = context.getBlockState(x, y, z);
-            if (current.getBlockType() != BlockTypes.AIR && !isAetherRock(current)) continue;
+            if (current.getBlockType() != BlockTypes.AIR && !isSpringValidBlock(current)) continue;
 
             // Count rock and holes among 4 horizontal neighbors + below
             int rockCount = 0;
             int holeCount = 0;
-            if (isAetherRock(context.getBlockState(x - 1, y, z))) rockCount++;
+            if (isSpringValidBlock(context.getBlockState(x - 1, y, z))) rockCount++;
             else if (context.getBlockState(x - 1, y, z).getBlockType() == BlockTypes.AIR) holeCount++;
-            if (isAetherRock(context.getBlockState(x + 1, y, z))) rockCount++;
+            if (isSpringValidBlock(context.getBlockState(x + 1, y, z))) rockCount++;
             else if (context.getBlockState(x + 1, y, z).getBlockType() == BlockTypes.AIR) holeCount++;
-            if (isAetherRock(context.getBlockState(x, y, z - 1))) rockCount++;
+            if (isSpringValidBlock(context.getBlockState(x, y, z - 1))) rockCount++;
             else if (context.getBlockState(x, y, z - 1).getBlockType() == BlockTypes.AIR) holeCount++;
-            if (isAetherRock(context.getBlockState(x, y, z + 1))) rockCount++;
+            if (isSpringValidBlock(context.getBlockState(x, y, z + 1))) rockCount++;
             else if (context.getBlockState(x, y, z + 1).getBlockType() == BlockTypes.AIR) holeCount++;
-            if (isAetherRock(context.getBlockState(x, y - 1, z))) rockCount++;
+            if (isSpringValidBlock(context.getBlockState(x, y - 1, z))) rockCount++;
             else if (context.getBlockState(x, y - 1, z).getBlockType() == BlockTypes.AIR) holeCount++;
 
             // Exactly 4 rock and 1 air opening (matches vanilla SpringFeature config)
@@ -380,7 +341,7 @@ public class AetherPopulator implements Populator {
         }
     }
 
-    private boolean isAetherRock(BlockState state) {
+    private boolean isTerrainSolid(BlockState state) {
         var type = state.getBlockType();
         return type == AetherBlockTypes.HOLYSTONE ||
                type == AetherBlockTypes.AETHER_DIRT ||
@@ -388,10 +349,16 @@ public class AetherPopulator implements Populator {
                type == AetherBlockTypes.ICESTONE;
     }
 
+    private boolean isSpringValidBlock(BlockState state) {
+        var type = state.getBlockType();
+        return type == AetherBlockTypes.HOLYSTONE ||
+               type == AetherBlockTypes.AETHER_DIRT;
+    }
+
     // ---- Lakes ----
     // MCJE AetherLakeFeature: ellipsoidal water bodies. 1/15 chance per chunk.
 
-    private void generateLakes(PopulateContext context, int baseX, int baseZ, ThreadLocalRandom random) {
+    private void generateLakes(PopulateContext context, int baseX, int baseZ, Random random) {
         if (random.nextInt(15) != 0) return;
 
         int cx = baseX + random.nextInt(16);
@@ -458,7 +425,7 @@ public class AetherPopulator implements Populator {
                             return;
                         }
                         // Below water level: boundary must be solid (not air/liquid)
-                        if (ly < 4 && !isAetherRock(edgeState)) {
+                        if (ly < 4 && !isTerrainSolid(edgeState)) {
                             return;
                         }
                     }
@@ -479,7 +446,7 @@ public class AetherPopulator implements Populator {
                     int wy = originY + ly;
                     int wz = cz - 8 + lz;
                     BlockState existing = context.getBlockState(wx, wy, wz);
-                    if (isAetherRock(existing) || existing.getBlockType() == BlockTypes.AIR) {
+                    if (isTerrainSolid(existing) || existing.getBlockType() == BlockTypes.AIR) {
                         if (ly >= 4) {
                             context.setBlockState(wx, wy, wz, air);
                         } else {
@@ -523,5 +490,44 @@ public class AetherPopulator implements Populator {
         if (!chunk.hasScheduledUpdate(localX, y, localZ)) {
             chunk.addScheduledUpdate(localX, y, localZ, 0L);
         }
+    }
+
+    private void placeCrystalIslandBase(PopulateContext context, int cx, int cy, int cz,
+                                        BlockState grass, BlockState holystone) {
+        int[][] cardinals = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
+        int[][] diagonals = {{-1, -1}, {-1, 1}, {1, -1}, {1, 1}};
+
+        for (int layer = 0; layer < 3; layer++) {
+            BlockState state = layer == 0 ? grass : holystone;
+            int y = cy - layer;
+
+            context.setBlockState(cx, y, cz, state);
+            for (int[] dir : cardinals) {
+                context.setBlockState(cx + dir[0], y, cz + dir[1], state);
+            }
+
+            if (layer != 2) {
+                for (int[] dir : cardinals) {
+                    context.setBlockState(cx + dir[0] * 2, y, cz + dir[1] * 2, state);
+                }
+                for (int[] dir : diagonals) {
+                    context.setBlockState(cx + dir[0], y, cz + dir[1], state);
+                }
+            }
+        }
+    }
+
+    private Random createFeatureRandom(int chunkX, int chunkZ, long salt) {
+        long mixed = mix64(worldSeed ^ salt);
+        mixed = mix64(mixed + 0x9E3779B97F4A7C15L * chunkX);
+        mixed = mix64(mixed + 0xC2B2AE3D27D4EB4FL * chunkZ);
+        return new Random(mixed);
+    }
+
+    private static long mix64(long value) {
+        long z = value;
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        return z ^ (z >>> 31);
     }
 }

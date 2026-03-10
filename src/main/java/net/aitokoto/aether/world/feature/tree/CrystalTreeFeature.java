@@ -7,6 +7,7 @@ import org.allaymc.api.world.feature.WorldFeatureContext;
 import org.allaymc.server.world.feature.tree.TreeWorldFeature;
 
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.random.RandomGenerator;
 
 /**
  * Crystal tree feature - skyroot log with crystal leaves.
@@ -40,9 +41,20 @@ public class CrystalTreeFeature extends TreeWorldFeature {
 
     @Override
     public boolean place(WorldFeatureContext context, int x, int y, int z) {
-        var random = ThreadLocalRandom.current();
+        return place(context, x, y, z, ThreadLocalRandom.current());
+    }
 
-        if (!canGenerate(context, x, y, z, TREE_HEIGHT)) {
+    public boolean place(WorldFeatureContext context, int x, int y, int z, RandomGenerator random) {
+        return placeInternal(context, x, y, z, random, true);
+    }
+
+    public boolean placeFloating(WorldFeatureContext context, int x, int y, int z, RandomGenerator random) {
+        return placeInternal(context, x, y, z, random, false);
+    }
+
+    private boolean placeInternal(WorldFeatureContext context, int x, int y, int z,
+                                  RandomGenerator random, boolean requireGround) {
+        if (!(requireGround ? canGenerate(context, x, y, z, TREE_HEIGHT) : canGenerateFloating(context, x, y, z))) {
             return false;
         }
 
@@ -89,12 +101,21 @@ public class CrystalTreeFeature extends TreeWorldFeature {
         if (canPlaceLog(context, x, y, z - 1)) placeLog(context, x, y, z - 1);
     }
 
+    private boolean canGenerateFloating(WorldFeatureContext context, int x, int y, int z) {
+        for (int dy = 0; dy < TREE_HEIGHT; dy++) {
+            if (!canPlaceLog(context, x, y + dy, z)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /**
      * Places leaves in a square of given radius, skipping corners
      * (matches MCJE CrystalFoliagePlacer.shouldSkipLocation: |x|==range && |z|==range && range > 0).
      */
     private void placeRowCrystal(WorldFeatureContext context, int cx, int cy, int cz,
-                                 int radius, ThreadLocalRandom random) {
+                                 int radius, RandomGenerator random) {
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
                 if (Math.abs(dx) == radius && Math.abs(dz) == radius && radius > 0) continue;
@@ -108,7 +129,7 @@ public class CrystalTreeFeature extends TreeWorldFeature {
      * (matches MCJE CrystalFoliagePlacer.placeLeavesDiamond).
      */
     private void placeRowsDiamond(WorldFeatureContext context, int cx, int cy, int cz,
-                                  int radius, ThreadLocalRandom random) {
+                                  int radius, RandomGenerator random) {
         placeRowCrystal(context, cx, cy, cz - 1, radius, random);
         placeRowCrystal(context, cx, cy, cz + 1, radius, random);
         placeRowCrystal(context, cx - 1, cy, cz, radius, random);
@@ -116,7 +137,7 @@ public class CrystalTreeFeature extends TreeWorldFeature {
     }
 
     private void placeCrystalLeaf(WorldFeatureContext context, int x, int y, int z,
-                                  ThreadLocalRandom random) {
+                                  RandomGenerator random) {
         if (canPlaceLeaves(context, x, y, z)) {
             // 4:1 weighted ratio = 20% crystal fruit leaves
             if (random.nextInt(5) == 0) {

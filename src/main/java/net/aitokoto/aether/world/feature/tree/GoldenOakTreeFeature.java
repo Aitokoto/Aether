@@ -7,6 +7,7 @@ import org.allaymc.api.world.feature.WorldFeatureContext;
 import org.allaymc.server.world.feature.tree.TreeWorldFeature;
 
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.random.RandomGenerator;
 
 /**
  * Golden Oak tree feature - large tree with spherical canopy.
@@ -40,8 +41,10 @@ public class GoldenOakTreeFeature extends TreeWorldFeature {
 
     @Override
     public boolean place(WorldFeatureContext context, int x, int y, int z) {
-        var random = ThreadLocalRandom.current();
+        return place(context, x, y, z, ThreadLocalRandom.current());
+    }
 
+    public boolean place(WorldFeatureContext context, int x, int y, int z, RandomGenerator random) {
         if (!canGenerate(context, x, y, z, TREE_HEIGHT)) {
             return false;
         }
@@ -80,7 +83,7 @@ public class GoldenOakTreeFeature extends TreeWorldFeature {
      * extends 1-2 blocks with vertical slant.
      */
     private void placeBranch(WorldFeatureContext context, int bx, int by, int bz,
-                             int slant, ThreadLocalRandom random) {
+                             int slant, RandomGenerator random) {
         int dirX = random.nextInt(3) - 1;
         int dirZ = random.nextInt(3) - 1;
         int length = random.nextInt(2) + 1;

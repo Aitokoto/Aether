@@ -10,6 +10,8 @@ import org.allaymc.api.world.chunk.UnsafeChunk;
 import org.allaymc.api.world.generator.context.NoiseContext;
 import org.allaymc.api.world.generator.function.Noiser;
 
+import java.util.Random;
+
 /**
  * Noiser that generates Aether floating island terrain.
  * <p>
@@ -37,31 +39,27 @@ public class AetherNoiser implements Noiser {
     private static final int GRID_H = MAX_Y / GRID_Y + 1; // 33
     private static final int GRID_D = 16 / GRID_XZ + 1; // 3
 
-    // Bottom aercloud band parameters.
-    // Uses zero-crossing technique: |noise| < BAND_WIDTH creates natural elongated bands.
-    private static final double CLOUD_FREQ = 0.006;        // ~167 block period, gentler curves
-    private static final double CLOUD_BAND_WIDTH = 0.13;  // wider bands (~22 blocks wide)
-    private static final double CLOUD_BREAK_FREQ = 0.05;  // high-freq breakup noise to fragment bands
-    private static final double CLOUD_BREAK_THRESHOLD = 0.15; // more aggressive breakup to separate bands
-    private static final int CLOUD_BASE_Y = 2;
-    private static final int CLOUD_MAX_Y = 24;
-    private static final int CLOUD_THICKNESS = 1;
+    // Large cold-aercloud layer, approximating The-Aether's `large_aercloud`
+    // structure set at the bottom of the dimension.
+    private static final int LARGE_CLOUD_SPACING_CHUNKS = 6;
+    private static final int LARGE_CLOUD_SEPARATION_CHUNKS = 3;
+    private static final long LARGE_CLOUD_PLACEMENT_SALT = 15_536_586L;
+    private static final long LARGE_CLOUD_SHAPE_SALT = 0x41C6_4E6DL;
+    private static final int LARGE_CLOUD_RANGE_Y = 32;
+    private static final int LARGE_CLOUD_SIZE = 3;
+    private static final int LARGE_CLOUD_STEPS = 64;
+    private static final int LARGE_CLOUD_REGION_RADIUS = 2;
 
     // Blended noise for main terrain (replaces SimplexNoise-based terrain)
+    private long worldSeed;
     private BlendedNoiseSampler terrainNoise;
-    // Separate noise for bottom aercloud bands
-    private SimplexNoise bottomCloudNoise;
-    private SimplexNoise cloudYNoise;
-    private SimplexNoise cloudBreakNoise;
     private SimplexNoise surfaceDepthNoise;
 
     @Override
     public void init(String preset) {
         long seed = parseSeed(preset);
+        this.worldSeed = seed;
         this.terrainNoise = new BlendedNoiseSampler(seed, 0.25, 0.25, 80.0, 160.0, 8.0);
-        this.bottomCloudNoise = new SimplexNoise(seed + 9999L);
-        this.cloudYNoise = new SimplexNoise(seed + 8888L);
-        this.cloudBreakNoise = new SimplexNoise(seed + 7777L);
         this.surfaceDepthNoise = new SimplexNoise(seed + 6666L);
     }
 
@@ -135,15 +133,9 @@ public class AetherNoiser implements Noiser {
             }
         }
 
-        // Step 4: Bottom aercloud bands (noise-based, seamless across chunks)
+        // Step 4: Bottom large aercloud layer
         BlockState coldAercloud = AetherBlockTypes.COLD_AERCLOUD.getDefaultState();
-        for (int localX = 0; localX < 16; localX++) {
-            for (int localZ = 0; localZ < 16; localZ++) {
-                int worldX = worldBaseX + localX;
-                int worldZ = worldBaseZ + localZ;
-                placeBottomAercloud(chunk, localX, localZ, worldX, worldZ, coldAercloud);
-            }
-        }
+        placeBottomAerclouds(chunk, chunkX, chunkZ, worldBaseX, worldBaseZ, coldAercloud);
 
         return true;
     }
@@ -204,31 +196,113 @@ public class AetherNoiser implements Noiser {
         return -0.15 + gradBottom * (-0.1 + gradTop * (noiseVal + 0.07));
     }
 
-    /**
-     * Places bottom aercloud blocks using zero-crossing band technique with breakup noise.
-     * |noise| < BAND_WIDTH produces thin elongated bands; a high-frequency breakup noise
-     * fragments them into scattered strips with height variation between bands.
-     */
-    private void placeBottomAercloud(UnsafeChunk chunk, int localX, int localZ,
-                                     int worldX, int worldZ, BlockState aercloud) {
-        double bandNoise = bottomCloudNoise.noise(worldX * CLOUD_FREQ, worldZ * CLOUD_FREQ, 0);
-        if (Math.abs(bandNoise) >= CLOUD_BAND_WIDTH) return;
+    private void placeBottomAerclouds(
+            UnsafeChunk chunk,
+            int chunkX,
+            int chunkZ,
+            int worldBaseX,
+            int worldBaseZ,
+            BlockState aercloud
+    ) {
+        int regionX = Math.floorDiv(chunkX, LARGE_CLOUD_SPACING_CHUNKS);
+        int regionZ = Math.floorDiv(chunkZ, LARGE_CLOUD_SPACING_CHUNKS);
 
-        // High-frequency breakup: remove ~30% of band area for fragmented look
-        double breakNoise = cloudBreakNoise.noise(worldX * CLOUD_BREAK_FREQ, worldZ * CLOUD_BREAK_FREQ, 0);
-        if (breakNoise > CLOUD_BREAK_THRESHOLD) return;
+        for (int dx = -LARGE_CLOUD_REGION_RADIUS; dx <= LARGE_CLOUD_REGION_RADIUS; dx++) {
+            for (int dz = -LARGE_CLOUD_REGION_RADIUS; dz <= LARGE_CLOUD_REGION_RADIUS; dz++) {
+                int candidateRegionX = regionX + dx;
+                int candidateRegionZ = regionZ + dz;
+                int startChunkX = sampleLargeCloudStartChunk(candidateRegionX, candidateRegionZ, true);
+                int startChunkZ = sampleLargeCloudStartChunk(candidateRegionX, candidateRegionZ, false);
 
-        // Vary Y position per-column using low frequency noise.
-        // 0.008 freq: within one band (~22 blocks) height varies ~1-2 blocks (flat),
-        // but between bands (~83 blocks apart) height differs ~5-8 blocks.
-        double yNoise = cloudYNoise.noise(worldX * 0.008, worldZ * 0.008, 0);
-        int baseY = CLOUD_BASE_Y + (int) ((yNoise + 1.0) * 0.5 * (CLOUD_MAX_Y - CLOUD_BASE_Y));
+                if (Math.abs(startChunkX - chunkX) > LARGE_CLOUD_SPACING_CHUNKS * LARGE_CLOUD_REGION_RADIUS + 4 ||
+                    Math.abs(startChunkZ - chunkZ) > LARGE_CLOUD_SPACING_CHUNKS * LARGE_CLOUD_REGION_RADIUS + 4) {
+                    continue;
+                }
 
-        for (int dy = 0; dy < CLOUD_THICKNESS; dy++) {
-            int y = baseY + dy;
-            if (y < 0 || y >= MAX_Y) continue;
-            if (chunk.getBlockState(localX, y, localZ).getBlockType() == BlockTypes.AIR) {
-                chunk.setBlockState(localX, y, localZ, aercloud);
+                placeLargeAercloudCandidate(chunk, worldBaseX, worldBaseZ, startChunkX, startChunkZ, aercloud);
+            }
+        }
+    }
+
+    private int sampleLargeCloudStartChunk(int regionX, int regionZ, boolean xAxis) {
+        Random random = new Random(mix64(this.worldSeed ^ LARGE_CLOUD_PLACEMENT_SALT ^ (xAxis ? 0x51_7E_2AL : 0x61_93_44L)
+                                         ^ ((long) regionX << 32) ^ (regionZ & 0xFFFF_FFFFL)));
+        int offset = random.nextInt(LARGE_CLOUD_SPACING_CHUNKS - LARGE_CLOUD_SEPARATION_CHUNKS);
+        return (xAxis ? regionX : regionZ) * LARGE_CLOUD_SPACING_CHUNKS + offset;
+    }
+
+    private void placeLargeAercloudCandidate(
+            UnsafeChunk chunk,
+            int worldBaseX,
+            int worldBaseZ,
+            int startChunkX,
+            int startChunkZ,
+            BlockState aercloud
+    ) {
+        Random random = new Random(mix64(this.worldSeed ^ LARGE_CLOUD_SHAPE_SALT
+                                         ^ ((long) startChunkX << 32) ^ (startChunkZ & 0xFFFF_FFFFL)));
+        boolean direction = random.nextBoolean();
+        int initialY = MIN_Y + random.nextInt(LARGE_CLOUD_RANGE_Y);
+        int x = startChunkX << 4;
+        int y = initialY;
+        int z = startChunkZ << 4;
+        int xTendency = random.nextInt(3) - 1;
+        int zTendency = random.nextInt(3) - 1;
+
+        for (int amount = 0; amount < LARGE_CLOUD_STEPS; amount++) {
+            x += random.nextInt(3) - 1 + xTendency;
+            y += random.nextInt(10) == 0 ? random.nextInt(3) - 1 : 0;
+            z += direction
+                    ? random.nextInt(3) - 1 + zTendency
+                    : -(random.nextInt(3) - 1 + zTendency);
+
+            int width = random.nextInt(4) + 3 * LARGE_CLOUD_SIZE;
+            int height = 2;
+            int length = random.nextInt(4) + 3 * LARGE_CLOUD_SIZE;
+            int threshold = 4 * LARGE_CLOUD_SIZE + random.nextInt(2);
+
+            placeLargeAercloudBlob(chunk, worldBaseX, worldBaseZ, x, y, z, width, height, length, threshold, aercloud);
+        }
+    }
+
+    private void placeLargeAercloudBlob(
+            UnsafeChunk chunk,
+            int worldBaseX,
+            int worldBaseZ,
+            int originX,
+            int originY,
+            int originZ,
+            int width,
+            int height,
+            int length,
+            int threshold,
+            BlockState aercloud
+    ) {
+        for (int x = originX; x < originX + width; x++) {
+            if (x < worldBaseX || x >= worldBaseX + 16) {
+                continue;
+            }
+
+            for (int y = originY; y < originY + height; y++) {
+                if (y < MIN_Y || y >= MAX_Y) {
+                    continue;
+                }
+
+                for (int z = originZ; z < originZ + length; z++) {
+                    if (z < worldBaseZ || z >= worldBaseZ + 16) {
+                        continue;
+                    }
+
+                    if (Math.abs(x - originX) + Math.abs(y - originY) + Math.abs(z - originZ) >= threshold) {
+                        continue;
+                    }
+
+                    int localX = x - worldBaseX;
+                    int localZ = z - worldBaseZ;
+                    if (chunk.getBlockState(localX, y, localZ).getBlockType() == BlockTypes.AIR) {
+                        chunk.setBlockState(localX, y, localZ, aercloud);
+                    }
+                }
             }
         }
     }
@@ -268,5 +342,12 @@ public class AetherNoiser implements Noiser {
         double noise = this.surfaceDepthNoise.noise(worldX * 0.0625, worldZ * 0.0625, 0.0);
         int extraDepth = (int) Math.floor((noise + 1.0) * 1.5);
         return BASE_SURFACE_DEPTH + Math.max(0, Math.min(2, extraDepth));
+    }
+
+    private static long mix64(long value) {
+        long z = value;
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        return z ^ (z >>> 31);
     }
 }

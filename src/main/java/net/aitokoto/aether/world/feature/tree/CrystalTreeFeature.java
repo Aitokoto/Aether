@@ -25,9 +25,7 @@ public class CrystalTreeFeature extends TreeWorldFeature {
         super(
                 IDENTIFIER,
                 AetherBlockTypes.SKYROOT_LOG,
-                AetherBlockTypes.CRYSTAL_LEAVES,
-                null,
-                TREE_HEIGHT, TREE_HEIGHT
+                AetherBlockTypes.CRYSTAL_LEAVES
         );
     }
 
@@ -54,80 +52,59 @@ public class CrystalTreeFeature extends TreeWorldFeature {
 
     private boolean placeInternal(WorldFeatureContext context, int x, int y, int z,
                                   RandomGenerator random, boolean requireGround) {
-        if (!(requireGround ? canGenerate(context, x, y, z, TREE_HEIGHT) : canGenerateFloating(context, x, y, z))) {
+        if (requireGround && !canGrowOn(context.getBlockState(x, y - 1, z))) {
+            return false;
+        }
+        if (!hasTrunkSpace(context, x, y, z)) {
             return false;
         }
 
-        // Place main trunk
         for (int dy = 0; dy < TREE_HEIGHT; dy++) {
             placeLog(context, x, y + dy, z);
         }
 
-        // Place cross-arms at Y=2 and Y=5 (matches MCJE CrystalTreeTrunkPlacer)
         placeCrossArms(context, x, y + 2, z);
         placeCrossArms(context, x, y + 5, z);
 
-        // Place layered canopy (matches MCJE CrystalFoliagePlacer)
-        // Attachment point at y + TREE_HEIGHT (y+7)
-        // 6 layers from top (y+7) down to (y+2)
-
-        // Layer 0 (y+7): radius 0 - just center
         placeRowCrystal(context, x, y + 7, z, 0, random);
-
-        // Layer 1 (y+6): radius 1 cross
         placeRowCrystal(context, x, y + 6, z, 1, random);
-
-        // Layer 2 (y+5): diamond + radius 1
         placeRowsDiamond(context, x, y + 5, z, 1, random);
         placeRowCrystal(context, x, y + 5, z, 1, random);
-
-        // Layer 3 (y+4): radius 1 cross
         placeRowCrystal(context, x, y + 4, z, 1, random);
-
-        // Layer 4 (y+3): diamond + radius 1
         placeRowsDiamond(context, x, y + 3, z, 1, random);
         placeRowCrystal(context, x, y + 3, z, 1, random);
-
-        // Layer 5 (y+2): radius 2 (wider base)
         placeRowCrystal(context, x, y + 2, z, 2, random);
-
         return true;
     }
 
     private void placeCrossArms(WorldFeatureContext context, int x, int y, int z) {
-        if (canPlaceLog(context, x + 1, y, z)) placeLog(context, x + 1, y, z);
-        if (canPlaceLog(context, x - 1, y, z)) placeLog(context, x - 1, y, z);
-        if (canPlaceLog(context, x, y, z + 1)) placeLog(context, x, y, z + 1);
-        if (canPlaceLog(context, x, y, z - 1)) placeLog(context, x, y, z - 1);
+        placeLogIfValid(context, x + 1, y, z);
+        placeLogIfValid(context, x - 1, y, z);
+        placeLogIfValid(context, x, y, z + 1);
+        placeLogIfValid(context, x, y, z - 1);
     }
 
-    private boolean canGenerateFloating(WorldFeatureContext context, int x, int y, int z) {
+    private boolean hasTrunkSpace(WorldFeatureContext context, int x, int y, int z) {
         for (int dy = 0; dy < TREE_HEIGHT; dy++) {
-            if (!canPlaceLog(context, x, y + dy, z)) {
+            if (!validTreePos(context, x, y + dy, z)) {
                 return false;
             }
         }
         return true;
     }
 
-    /**
-     * Places leaves in a square of given radius, skipping corners
-     * (matches MCJE CrystalFoliagePlacer.shouldSkipLocation: |x|==range && |z|==range && range > 0).
-     */
     private void placeRowCrystal(WorldFeatureContext context, int cx, int cy, int cz,
                                  int radius, RandomGenerator random) {
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
-                if (Math.abs(dx) == radius && Math.abs(dz) == radius && radius > 0) continue;
+                if (Math.abs(dx) == radius && Math.abs(dz) == radius && radius > 0) {
+                    continue;
+                }
                 placeCrystalLeaf(context, cx + dx, cy, cz + dz, random);
             }
         }
     }
 
-    /**
-     * Places additional rows centered at N/S/E/W from center
-     * (matches MCJE CrystalFoliagePlacer.placeLeavesDiamond).
-     */
     private void placeRowsDiamond(WorldFeatureContext context, int cx, int cy, int cz,
                                   int radius, RandomGenerator random) {
         placeRowCrystal(context, cx, cy, cz - 1, radius, random);
@@ -138,12 +115,11 @@ public class CrystalTreeFeature extends TreeWorldFeature {
 
     private void placeCrystalLeaf(WorldFeatureContext context, int x, int y, int z,
                                   RandomGenerator random) {
-        if (canPlaceLeaves(context, x, y, z)) {
-            // 4:1 weighted ratio = 20% crystal fruit leaves
+        if (canReplace(context.getBlockState(x, y, z))) {
             if (random.nextInt(5) == 0) {
                 context.setBlockState(x, y, z, AetherBlockTypes.CRYSTAL_FRUIT_LEAVES.getDefaultState());
             } else {
-                placeLeaves(context, x, y, z);
+                context.setBlockState(x, y, z, leavesType.getDefaultState());
             }
         }
     }

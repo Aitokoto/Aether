@@ -14,7 +14,7 @@ java {
 }
 
 allay {
-    api = "0.26.0"
+    api = "0.27.0-SNAPSHOT"
     apiOnly = false
 
     plugin {

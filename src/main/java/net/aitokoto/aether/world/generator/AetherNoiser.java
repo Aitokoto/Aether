@@ -97,6 +97,8 @@ public class AetherNoiser implements Noiser {
         for (int localX = 0; localX < 16; localX++) {
             for (int localZ = 0; localZ < 16; localZ++) {
                 for (int y = chunk.getDimensionInfo().minHeight(); y <= chunk.getDimensionInfo().maxHeight(); y++) {
+                    // TODO: Replace PLAINS with a real Aether biome assignment once core support
+                    // for custom biomes is implemented. PLAINS is a temporary placeholder.
                     chunk.setBiome(localX, y, localZ, BiomeTypes.PLAINS);
                 }
 

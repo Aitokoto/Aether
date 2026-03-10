@@ -60,6 +60,7 @@ public final class AetherBlockTypes {
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
                         BlockStateData.builder()
                                 .hardness(0.6f)
+                                .requiresCorrectToolForDrops(false)
                                 .build()
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
@@ -79,6 +80,7 @@ public final class AetherBlockTypes {
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
                         BlockStateData.builder()
                                 .hardness(0.5f)
+                                .requiresCorrectToolForDrops(false)
                                 .build()
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("aether_dirt"))
@@ -116,6 +118,7 @@ public final class AetherBlockTypes {
                         BlockStateData.builder()
                                 .hardness(0.5f)
                                 .friction(1.0f)
+                                .requiresCorrectToolForDrops(false)
                                 .build()
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("quicksoil"))
@@ -178,6 +181,7 @@ public final class AetherBlockTypes {
     private static void initLogs() {
         var logData = BlockStateData.builder()
                 .hardness(2.0f)
+                .requiresCorrectToolForDrops(false)
                 .build();
 
         SKYROOT_LOG = AllayBlockType
@@ -229,6 +233,7 @@ public final class AetherBlockTypes {
         var leavesData = BlockStateData.builder()
                 .hardness(0.2f)
                 .lightDampening(1)
+                .requiresCorrectToolForDrops(false)
                 .build();
 
         var leavesGeometry = BlockStateDefinition.Geometry.builder()

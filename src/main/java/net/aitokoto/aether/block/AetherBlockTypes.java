@@ -3,6 +3,7 @@ package net.aitokoto.aether.block;
 import net.aitokoto.aether.block.component.aercloud.BlockAercloudBaseComponentImpl;
 import org.allaymc.api.block.data.BlockFace;
 import org.allaymc.api.block.data.BlockStateData;
+import org.allaymc.api.block.data.BlockTags;
 import org.allaymc.api.block.property.enums.PillarAxis;
 import org.allaymc.api.block.property.type.BlockPropertyTypes;
 import org.allaymc.api.block.type.BlockType;
@@ -15,6 +16,8 @@ import org.allaymc.server.block.type.BlockStateDefinition.Materials;
 import org.allaymc.server.block.type.BlockStateDefinition.Transformation;
 import org.allaymc.server.block.type.CustomBlockDefinitionGenerator;
 import net.aitokoto.aether.block.component.aercloud.BlockBlueAercloudBaseComponentImpl;
+
+import java.util.Set;
 
 public final class AetherBlockTypes {
 
@@ -67,6 +70,7 @@ public final class AetherBlockTypes {
                                         .sides("aether_grass_block_side"))
                                 .build()
                 ))
+                .setBlockTags(Set.of(BlockTags.DIRT))
                 .build();
 
         AETHER_DIRT = AllayBlockType
@@ -78,6 +82,7 @@ public final class AetherBlockTypes {
                                 .build()
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("aether_dirt"))
+                .setBlockTags(Set.of(BlockTags.DIRT))
                 .build();
 
         HOLYSTONE = AllayBlockType
@@ -89,6 +94,7 @@ public final class AetherBlockTypes {
                                 .build()
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("holystone"))
+                .setBlockTags(Set.of(BlockTags.STONE))
                 .build();
 
         ICESTONE = AllayBlockType
@@ -100,6 +106,7 @@ public final class AetherBlockTypes {
                                 .build()
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("icestone"))
+                .setBlockTags(Set.of(BlockTags.STONE))
                 .build();
 
         QUICKSOIL = AllayBlockType
@@ -112,6 +119,7 @@ public final class AetherBlockTypes {
                                 .build()
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("quicksoil"))
+                .setBlockTags(Set.of(BlockTags.SAND))
                 .build();
     }
 
@@ -179,6 +187,7 @@ public final class AetherBlockTypes {
                     applyPillarTransformation(builder, axis);
                     return builder.build();
                 }))
+                .setBlockTags(Set.of(BlockTags.LOG))
                 .build();
 
         GOLDEN_OAK_LOG = AllayBlockType
@@ -196,6 +205,7 @@ public final class AetherBlockTypes {
                     applyPillarTransformation(builder, axis);
                     return builder.build();
                 }))
+                .setBlockTags(Set.of(BlockTags.LOG))
                 .build();
     }
 
@@ -229,6 +239,7 @@ public final class AetherBlockTypes {
                                 .materials(Materials.builder().any(MaterialInstance.of("skyroot_leaves", BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)))
                                 .build()
                 ))
+                .setBlockTags(Set.of(BlockTags.LEAVES))
                 .build();
 
         GOLDEN_OAK_LEAVES = AllayBlockType
@@ -241,6 +252,7 @@ public final class AetherBlockTypes {
                                 .materials(Materials.builder().any(MaterialInstance.of("golden_oak_leaves", BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)))
                                 .build()
                 ))
+                .setBlockTags(Set.of(BlockTags.LEAVES))
                 .build();
 
         CRYSTAL_LEAVES = AllayBlockType
@@ -253,6 +265,7 @@ public final class AetherBlockTypes {
                                 .materials(Materials.builder().any(MaterialInstance.of("crystal_leaves", BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)))
                                 .build()
                 ))
+                .setBlockTags(Set.of(BlockTags.LEAVES))
                 .build();
 
         CRYSTAL_FRUIT_LEAVES = AllayBlockType
@@ -265,6 +278,7 @@ public final class AetherBlockTypes {
                                 .materials(Materials.builder().any(MaterialInstance.of("crystal_fruit_leaves", BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)))
                                 .build()
                 ))
+                .setBlockTags(Set.of(BlockTags.LEAVES))
                 .build();
 
         BERRY_BUSH = AllayBlockType
@@ -283,6 +297,7 @@ public final class AetherBlockTypes {
                                 .materials(Materials.builder().any(MaterialInstance.of("berry_bush", BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)))
                                 .build()
                 ))
+                .setBlockTags(Set.of(BlockTags.LEAVES))
                 .build();
     }
 }

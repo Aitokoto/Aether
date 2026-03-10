@@ -1,6 +1,7 @@
 package net.aitokoto.aether.world.generator;
 
 import net.aitokoto.aether.block.AetherBlockTypes;
+import net.aitokoto.aether.world.noise.BlendedNoiseSampler;
 import net.aitokoto.aether.world.noise.SimplexNoise;
 import org.allaymc.api.block.type.BlockState;
 import org.allaymc.api.block.type.BlockTypes;
@@ -12,37 +13,18 @@ import org.allaymc.api.world.generator.function.Noiser;
 /**
  * Noiser that generates Aether floating island terrain.
  * <p>
- * Uses a blended noise approach inspired by MCJE's old_blended_noise:
- * - Two low-frequency "limit" noises define different terrain shapes
- * - A medium-frequency "main" noise blends between them, adding surface roughness
- * - The blend amplitude is scaled down to avoid chaotic terrain
+ * Uses a faithful reimplementation of MCJE's {@code old_blended_noise} pipeline:
+ * - {@link BlendedNoiseSampler} with parameters (0.25, 0.25, 80.0, 160.0, 8.0)
+ * - 16-octave legacy Perlin limit noises + 8-octave main blend noise
+ * - 684.412 coordinate multiplier with clampedLerp blending
+ * <p>
+ * Post-processing includes the {@code squeeze} step from MCJE's final_density,
+ * which sharpens island edges and thins the profile.
  * <p>
  * Grid-based sampling (8x4x8) with trilinear interpolation matches
  * MCJE's skylands noise settings (size_horizontal=2, size_vertical=1).
- * <p>
- * MCJE's BlendedNoise includes a 684.412 internal multiplier and 16-octave Perlin
- * noise, producing features across many scales. Our Simplex implementation compensates
- * by using adjusted frequencies and 8 octaves with higher persistence (0.6) to create
- * similar multi-scale detail: islands ~50-80 blocks across with irregular "layered" surfaces.
  */
 public class AetherNoiser implements Noiser {
-
-    // Noise frequencies adjusted to account for MCJE's 684.412 internal multiplier.
-    // Limit noises: define island shapes at ~60-80 block scale
-    private static final double LIMIT_XZ_FREQ = 0.0125;  // ~1/80, island-scale features
-    private static final double LIMIT_Y_FREQ = 0.0075;   // ~1/133, slightly faster Y for layering
-    private static final int LIMIT_OCTAVES = 8;
-    private static final double LIMIT_PERSISTENCE = 0.6;
-
-    // Main noise: controls blend transitions at ~25-block scale
-    private static final double MAIN_XZ_FREQ = 0.04;
-    private static final double MAIN_Y_FREQ = 0.08;
-    private static final int MAIN_OCTAVES = 3;
-    private static final double MAIN_PERSISTENCE = 0.5;
-
-    // Controls how much the blend affects terrain shape.
-    // 0 = smooth single-noise, 1 = full chaotic blend.
-    private static final double BLEND_STRENGTH = 0.35;
 
     private static final int MIN_Y = 0;
     private static final int MAX_Y = 128;
@@ -65,10 +47,8 @@ public class AetherNoiser implements Noiser {
     private static final int CLOUD_MAX_Y = 24;
     private static final int CLOUD_THICKNESS = 1;
 
-    // Three noise fields for blended noise
-    private SimplexNoise minLimitNoise;
-    private SimplexNoise maxLimitNoise;
-    private SimplexNoise mainNoise;
+    // Blended noise for main terrain (replaces SimplexNoise-based terrain)
+    private BlendedNoiseSampler terrainNoise;
     // Separate noise for bottom aercloud bands
     private SimplexNoise bottomCloudNoise;
     private SimplexNoise cloudYNoise;
@@ -77,9 +57,7 @@ public class AetherNoiser implements Noiser {
     @Override
     public void init(String preset) {
         long seed = parseSeed(preset);
-        this.minLimitNoise = new SimplexNoise(seed + 1337L);
-        this.maxLimitNoise = new SimplexNoise(seed + 7331L);
-        this.mainNoise = new SimplexNoise(seed + 42L);
+        this.terrainNoise = new BlendedNoiseSampler(seed, 0.25, 0.25, 80.0, 160.0, 8.0);
         this.bottomCloudNoise = new SimplexNoise(seed + 9999L);
         this.cloudYNoise = new SimplexNoise(seed + 8888L);
         this.cloudBreakNoise = new SimplexNoise(seed + 7777L);
@@ -133,6 +111,11 @@ public class AetherNoiser implements Noiser {
 
                     double density = trilinearInterp(densityGrid,
                             gridX, gridY, gridZ, fracX, fracY, fracZ);
+
+                    // squeeze: MCJE final_density post-processing
+                    // Sharpens edges and thins island profiles
+                    double v = Math.max(-1.0, Math.min(1.0, density));
+                    density = v / 2.0 - v * v * v / 24.0;
 
                     if (density > 0) {
                         chunk.setBlockState(localX, y, localZ, holystone);
@@ -207,26 +190,7 @@ public class AetherNoiser implements Noiser {
     }
 
     private double sampleDensity(int x, int y, int z) {
-        // Limit noise coordinates for island shapes (~60-80 block features)
-        double lx = x * LIMIT_XZ_FREQ;
-        double ly = y * LIMIT_Y_FREQ;
-        double lz = z * LIMIT_XZ_FREQ;
-
-        double minLimit = minLimitNoise.octaveNoise(lx, ly, lz, LIMIT_OCTAVES, LIMIT_PERSISTENCE);
-        double maxLimit = maxLimitNoise.octaveNoise(lx, ly, lz, LIMIT_OCTAVES, LIMIT_PERSISTENCE);
-
-        // Main noise coordinates for blend control (~25 block features)
-        double mx = x * MAIN_XZ_FREQ;
-        double my = y * MAIN_Y_FREQ;
-        double mz = z * MAIN_XZ_FREQ;
-
-        double main = mainNoise.octaveNoise(mx, my, mz, MAIN_OCTAVES, MAIN_PERSISTENCE);
-
-        // Controlled blend: use average as base, add scaled roughness
-        double base = (minLimit + maxLimit) * 0.5;
-        double diff = (maxLimit - minLimit) * 0.5;
-        double t = Math.max(0.0, Math.min(1.0, (main + 1.0) / 2.0));
-        double noiseVal = base + diff * (2.0 * t - 1.0) * BLEND_STRENGTH;
+        double noiseVal = terrainNoise.sample(x, y, z);
 
         // MCJE density function (from skylands.json noise_router):
         // -0.15 + gradBottom * (-0.1 + gradTop * (noise + 0.07))

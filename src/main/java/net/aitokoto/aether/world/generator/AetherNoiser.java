@@ -28,7 +28,7 @@ public class AetherNoiser implements Noiser {
 
     private static final int MIN_Y = 0;
     private static final int MAX_Y = 128;
-    private static final int SURFACE_DEPTH = 3;
+    private static final int BASE_SURFACE_DEPTH = 2;
 
     // MCJE skylands grid: size_horizontal=2 -> 8 blocks, size_vertical=1 -> 4 blocks
     private static final int GRID_XZ = 8;
@@ -53,6 +53,7 @@ public class AetherNoiser implements Noiser {
     private SimplexNoise bottomCloudNoise;
     private SimplexNoise cloudYNoise;
     private SimplexNoise cloudBreakNoise;
+    private SimplexNoise surfaceDepthNoise;
 
     @Override
     public void init(String preset) {
@@ -61,6 +62,7 @@ public class AetherNoiser implements Noiser {
         this.bottomCloudNoise = new SimplexNoise(seed + 9999L);
         this.cloudYNoise = new SimplexNoise(seed + 8888L);
         this.cloudBreakNoise = new SimplexNoise(seed + 7777L);
+        this.surfaceDepthNoise = new SimplexNoise(seed + 6666L);
     }
 
     private static long parseSeed(String preset) {
@@ -129,7 +131,7 @@ public class AetherNoiser implements Noiser {
         // Step 3: Apply surface rules
         for (int localX = 0; localX < 16; localX++) {
             for (int localZ = 0; localZ < 16; localZ++) {
-                applySurfaceRules(chunk, localX, localZ, holystone, grassBlock, dirt, air);
+                applySurfaceRules(chunk, localX, localZ, worldBaseX + localX, worldBaseZ + localZ, holystone, grassBlock, dirt, air);
             }
         }
 
@@ -233,30 +235,38 @@ public class AetherNoiser implements Noiser {
 
     private void applySurfaceRules(
             UnsafeChunk chunk, int localX, int localZ,
+            int worldX, int worldZ,
             BlockState holystone, BlockState grassBlock, BlockState dirt, BlockState air
     ) {
+        int stoneDepthAbove = Integer.MAX_VALUE;
+        int surfaceDepth = sampleSurfaceDepth(worldX, worldZ);
+
         for (int y = MAX_Y - 1; y >= MIN_Y; y--) {
             BlockState current = chunk.getBlockState(localX, y, localZ);
-            if (current.getBlockType() != AetherBlockTypes.HOLYSTONE) {
+            if (current.getBlockType() == BlockTypes.AIR || current.getBlockType() == BlockTypes.WATER) {
+                stoneDepthAbove = 0;
                 continue;
             }
 
-            BlockState above = (y + 1 < MAX_Y)
-                    ? chunk.getBlockState(localX, y + 1, localZ)
-                    : air;
-
-            if (above.getBlockType() == BlockTypes.AIR) {
-                chunk.setBlockState(localX, y, localZ, grassBlock);
-
-                for (int d = 1; d <= SURFACE_DEPTH; d++) {
-                    int dy = y - d;
-                    if (dy < MIN_Y) break;
-                    BlockState below = chunk.getBlockState(localX, dy, localZ);
-                    if (below.getBlockType() == AetherBlockTypes.HOLYSTONE) {
-                        chunk.setBlockState(localX, dy, localZ, dirt);
-                    }
-                }
+            if (current.getBlockType() != AetherBlockTypes.HOLYSTONE) {
+                stoneDepthAbove = Integer.MAX_VALUE;
+                continue;
             }
+
+            BlockState above = y + 1 < MAX_Y ? chunk.getBlockState(localX, y + 1, localZ) : air;
+            if (stoneDepthAbove == 0) {
+                chunk.setBlockState(localX, y, localZ, above.getBlockType() == BlockTypes.WATER ? dirt : grassBlock);
+            } else if (stoneDepthAbove <= surfaceDepth) {
+                chunk.setBlockState(localX, y, localZ, dirt);
+            }
+
+            stoneDepthAbove++;
         }
+    }
+
+    private int sampleSurfaceDepth(int worldX, int worldZ) {
+        double noise = this.surfaceDepthNoise.noise(worldX * 0.0625, worldZ * 0.0625, 0.0);
+        int extraDepth = (int) Math.floor((noise + 1.0) * 1.5);
+        return BASE_SURFACE_DEPTH + Math.max(0, Math.min(2, extraDepth));
     }
 }

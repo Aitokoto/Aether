@@ -20,6 +20,12 @@ import java.util.Random;
  */
 public class AetherPopulator implements Populator {
 
+    private static final int MIN_Y = 0;
+    private static final int MAX_Y = 127;
+    private static final int TREE_VERTICAL_BOUNDS = 4;
+    private static final int TREE_SAMPLE_SPACING = 4;
+    private static final int TREE_LAYER_ATTEMPT_FACTOR = 4;
+
     private static final long QUICKSOIL_SALT = 0x11A3_4F2DL;
     private static final long LAKE_SALT = 0x24C8_75B1L;
     private static final long SPRING_SALT = 0x39D1_62E4L;
@@ -163,7 +169,7 @@ public class AetherPopulator implements Populator {
                 double dx = (bx + 0.5 - cx) / radius;
                 if (dx * dx >= 1.0) continue;
                 for (int by = minY; by <= maxY; by++) {
-                    if (by < 0 || by >= 128) continue;
+                    if (by < MIN_Y || by > MAX_Y) continue;
                     double dy = (by + 0.5 - cy) / radius;
                     if (dx * dx + dy * dy >= 1.0) continue;
                     for (int bz = minZ; bz <= maxZ; bz++) {
@@ -181,35 +187,83 @@ public class AetherPopulator implements Populator {
 
     // ---- Trees ----
     // Approximate The-Aether biome partitions internally until real custom biome support exists.
-    // Tree density and rare golden oak selection are driven from that partition instead of a standalone threshold noise.
+    // Tree density is sampled from a small intra-chunk biome grid, then placed with
+    // surface-water-depth + improved-layer style constraints.
     private void generateTrees(WorldFeatureContext featureContext, int baseX, int baseZ, Random random) {
         if (skyrootTree == null) return;
 
-        AetherBiomeRegion biomeRegion = biomeSampler.sample(baseX + 8, baseZ + 8);
-        int treeCount = biomeRegion.sampleTreeCount(random);
+        int treeBudget = sampleTreeBudget(baseX, baseZ, random);
+        if (treeBudget <= 0) {
+            return;
+        }
 
-        for (int i = 0; i < treeCount; i++) {
-            int x = baseX + random.nextInt(16);
-            int z = baseZ + random.nextInt(16);
-            int y = findSurface(featureContext, x, z);
-            if (y > 0) {
-                if (goldenOakTree != null && random.nextFloat() < 0.01F) {
-                    goldenOakTree.place(featureContext, x, y, z, random);
-                } else {
-                    skyrootTree.place(featureContext, x, y, z, random);
+        int placed = 0;
+        for (int layer = 0; placed < treeBudget; layer++) {
+            boolean placedInLayer = false;
+            int attempts = Math.max(8, treeBudget * TREE_LAYER_ATTEMPT_FACTOR);
+
+            for (int i = 0; i < attempts && placed < treeBudget; i++) {
+                int x = baseX + random.nextInt(16);
+                int z = baseZ + random.nextInt(16);
+                if (getSurfaceWaterDepth(featureContext, x, z) > 0) {
+                    continue;
                 }
+
+                int y = findOnGroundPosition(featureContext, x, z, layer, TREE_VERTICAL_BOUNDS);
+                if (y < 0) {
+                    continue;
+                }
+
+                boolean success;
+                if (goldenOakTree != null && random.nextFloat() < 0.01F) {
+                    success = goldenOakTree.place(featureContext, x, y, z, random);
+                } else {
+                    success = skyrootTree.place(featureContext, x, y, z, random);
+                }
+
+                if (success) {
+                    placed++;
+                    placedInLayer = true;
+                }
+            }
+
+            if (!placedInLayer) {
+                break;
             }
         }
     }
 
-    private int findSurface(WorldFeatureContext context, int x, int z) {
-        for (int y = 127; y > 0; y--) {
-            BlockState state = context.getBlockState(x, y, z);
-            if (state.getBlockType() == AetherBlockTypes.AETHER_GRASS_BLOCK ||
-                state.getBlockType() == AetherBlockTypes.AETHER_DIRT) {
-                return y + 1;
+    private int sampleTreeBudget(int baseX, int baseZ, Random random) {
+        double total = 0.0;
+        int samples = 0;
+
+        for (int x = TREE_SAMPLE_SPACING / 2; x < 16; x += TREE_SAMPLE_SPACING) {
+            for (int z = TREE_SAMPLE_SPACING / 2; z < 16; z += TREE_SAMPLE_SPACING) {
+                total += this.biomeSampler.sample(baseX + x, baseZ + z).expectedTreeCount();
+                samples++;
             }
         }
+
+        double expected = total / samples;
+        int floor = (int) Math.floor(expected);
+        return floor + (random.nextDouble() < expected - floor ? 1 : 0);
+    }
+
+    private int findOnGroundPosition(WorldFeatureContext context, int x, int z, int layer, int verticalBounds) {
+        int startY = findOceanFloorHeight(context, x, z);
+        int found = 0;
+
+        for (int y = startY; y >= MIN_Y + 1; y--) {
+            BlockState state = context.getBlockState(x, y, z);
+            BlockState below = context.getBlockState(x, y - 1, z);
+            if (state.getBlockType() == BlockTypes.AIR && isPlacementSolid(below) && hasVerticalClearance(context, x, y, z, verticalBounds)) {
+                if (found == layer) {
+                    return y;
+                }
+                found++;
+            }
+        }
+
         return -1;
     }
 
@@ -219,19 +273,19 @@ public class AetherPopulator implements Populator {
     private void generateAerclouds(PopulateContext context, int baseX, int baseZ, Random random) {
         // Cold Aercloud: Y=32-96, 1/7 chance, 16 segments
         if (random.nextInt(7) == 0) {
-            generateAercloud(context, baseX + random.nextInt(16), 32 + random.nextInt(64),
+            generateAercloud(context, baseX + random.nextInt(16), sampleInclusive(random, 32, 96),
                     baseZ + random.nextInt(16), AetherBlockTypes.COLD_AERCLOUD.getDefaultState(), 16, random);
         }
 
         // Blue Aercloud: Y=32-96, 1/24 chance, 8 segments
         if (random.nextInt(24) == 0) {
-            generateAercloud(context, baseX + random.nextInt(16), 32 + random.nextInt(64),
+            generateAercloud(context, baseX + random.nextInt(16), sampleInclusive(random, 32, 96),
                     baseZ + random.nextInt(16), AetherBlockTypes.BLUE_AERCLOUD.getDefaultState(), 8, random);
         }
 
         // Golden Aercloud: Y=96-128, 1/75 chance, 4 segments
         if (random.nextInt(75) == 0) {
-            generateAercloud(context, baseX + random.nextInt(16), 96 + random.nextInt(32),
+            generateAercloud(context, baseX + random.nextInt(16), sampleInclusive(random, 96, MAX_Y),
                     baseZ + random.nextInt(16), AetherBlockTypes.GOLDEN_AERCLOUD.getDefaultState(), 4, random);
         }
     }
@@ -266,7 +320,7 @@ public class AetherPopulator implements Populator {
             for (int x = posX; x < posX + xLen; x++) {
                 for (int y = posY; y < posY + yLen; y++) {
                     for (int z = posZ; z < posZ + zLen; z++) {
-                        if (y < 0 || y >= 128) continue;
+                        if (y < MIN_Y || y > MAX_Y) continue;
                         if (Math.abs(x - posX) + Math.abs(y - posY) + Math.abs(z - posZ) < 4 + random.nextInt(2)) {
                             if (context.getBlockState(x, y, z).getBlockType() == BlockTypes.AIR) {
                                 context.setBlockState(x, y, z, aercloud);
@@ -286,10 +340,10 @@ public class AetherPopulator implements Populator {
         if (crystalTree == null) return;
 
         int cx = baseX + random.nextInt(16);
-        int cy = 32 + random.nextInt(64);
+        int cy = sampleInclusive(random, 32, 96);
         int cz = baseZ + random.nextInt(16);
 
-        BlockState grass = AetherBlockTypes.AETHER_GRASS_BLOCK.getDefaultState();
+        BlockState grass = selectCrystalIslandTopMaterial(context, cx, cy, cz);
         BlockState holystone = AetherBlockTypes.HOLYSTONE.getDefaultState();
 
         if (!crystalTree.placeFloating(featureContext, cx, cy + 1, cz, random)) {
@@ -341,14 +395,6 @@ public class AetherPopulator implements Populator {
         }
     }
 
-    private boolean isTerrainSolid(BlockState state) {
-        var type = state.getBlockType();
-        return type == AetherBlockTypes.HOLYSTONE ||
-               type == AetherBlockTypes.AETHER_DIRT ||
-               type == AetherBlockTypes.AETHER_GRASS_BLOCK ||
-               type == AetherBlockTypes.ICESTONE;
-    }
-
     private boolean isSpringValidBlock(BlockState state) {
         var type = state.getBlockType();
         return type == AetherBlockTypes.HOLYSTONE ||
@@ -364,19 +410,11 @@ public class AetherPopulator implements Populator {
         int cx = baseX + random.nextInt(16);
         int cz = baseZ + random.nextInt(16);
 
-        // Find surface
-        int surfaceY = -1;
-        for (int y = 127; y > 4; y--) {
-            var type = context.getBlockState(cx, y, cz).getBlockType();
-            if (type == AetherBlockTypes.AETHER_GRASS_BLOCK || type == AetherBlockTypes.AETHER_DIRT) {
-                surfaceY = y;
-                break;
-            }
-        }
-        if (surfaceY < 8) return;
+        int worldSurfaceY = findWorldSurfaceHeight(context, cx, cz);
+        if (worldSurfaceY <= MIN_Y + 4) return;
 
-        // Origin shifted down 4 blocks (matching MCJE)
-        int originY = surfaceY - 4;
+        // WORLD_SURFACE_WG places the feature at the first open block above terrain.
+        int originY = worldSurfaceY - 4;
 
         // Generate ellipsoidal shape (16x8x16 bounding box, 4-8 random ellipsoids)
         boolean[] shape = new boolean[2048]; // 16 * 16 * 8
@@ -424,8 +462,8 @@ public class AetherPopulator implements Populator {
                         if (ly >= 4 && edgeState.getBlockType() == BlockTypes.WATER) {
                             return;
                         }
-                        // Below water level: boundary must be solid (not air/liquid)
-                        if (ly < 4 && !isTerrainSolid(edgeState)) {
+                        // Below water level: boundary must be solid (not air/fluid).
+                        if (ly < 4 && !isLakeBoundarySolid(edgeState)) {
                             return;
                         }
                     }
@@ -446,12 +484,13 @@ public class AetherPopulator implements Populator {
                     int wy = originY + ly;
                     int wz = cz - 8 + lz;
                     BlockState existing = context.getBlockState(wx, wy, wz);
-                    if (isTerrainSolid(existing) || existing.getBlockType() == BlockTypes.AIR) {
+                    if (canReplaceLakeBlock(existing)) {
                         if (ly >= 4) {
                             context.setBlockState(wx, wy, wz, air);
                         } else {
                             context.setBlockState(wx, wy, wz, water);
                             scheduleFluidUpdate(context, wx, wy, wz);
+                            convertSubmergedGrassToDirt(context, wx, wy - 1, wz);
                         }
                     }
                 }
@@ -477,7 +516,7 @@ public class AetherPopulator implements Populator {
     // ---- Fluid Scheduling ----
 
     private void scheduleFluidUpdate(PopulateContext context, int x, int y, int z) {
-        if (y < 0 || y >= 128) return;
+        if (y < MIN_Y || y > MAX_Y) return;
         UnsafeChunk chunk;
         if ((x >> 4) == context.getCurrentChunk().getX() && (z >> 4) == context.getCurrentChunk().getZ()) {
             chunk = context.getCurrentChunk();
@@ -490,6 +529,99 @@ public class AetherPopulator implements Populator {
         if (!chunk.hasScheduledUpdate(localX, y, localZ)) {
             chunk.addScheduledUpdate(localX, y, localZ, 0L);
         }
+    }
+
+    private BlockState selectCrystalIslandTopMaterial(PopulateContext context, int x, int y, int z) {
+        BlockState above = context.getBlockState(x, y + 1, z);
+        return above.getBlockType() == BlockTypes.WATER
+                ? AetherBlockTypes.AETHER_DIRT.getDefaultState()
+                : AetherBlockTypes.AETHER_GRASS_BLOCK.getDefaultState();
+    }
+
+    private boolean isPlacementSolid(BlockState state) {
+        var type = state.getBlockType();
+        return type != BlockTypes.AIR &&
+               type != BlockTypes.WATER &&
+               type != BlockTypes.LAVA &&
+               !isAercloud(type);
+    }
+
+    private boolean hasVerticalClearance(WorldFeatureContext context, int x, int y, int z, int verticalBounds) {
+        for (int offset = 0; offset < verticalBounds; offset++) {
+            if (context.getBlockState(x, y + offset, z).getBlockType() != BlockTypes.AIR) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private int getSurfaceWaterDepth(WorldFeatureContext context, int x, int z) {
+        int oceanFloorTop = findOceanFloorHeight(context, x, z) - 1;
+        if (oceanFloorTop < MIN_Y) {
+            return 0;
+        }
+
+        int depth = 0;
+        for (int y = oceanFloorTop + 1; y <= MAX_Y; y++) {
+            if (context.getBlockState(x, y, z).getBlockType() == BlockTypes.WATER) {
+                depth++;
+            } else {
+                break;
+            }
+        }
+        return depth;
+    }
+
+    private int findOceanFloorHeight(WorldFeatureContext context, int x, int z) {
+        for (int y = MAX_Y; y >= MIN_Y; y--) {
+            if (!isIgnoredOceanFloorBlock(context.getBlockState(x, y, z))) {
+                return y + 1;
+            }
+        }
+        return MIN_Y;
+    }
+
+    private int findWorldSurfaceHeight(PopulateContext context, int x, int z) {
+        for (int y = MAX_Y; y >= MIN_Y; y--) {
+            if (!isIgnoredWorldSurfaceBlock(context.getBlockState(x, y, z))) {
+                return y + 1;
+            }
+        }
+        return MIN_Y;
+    }
+
+    private boolean isLakeBoundarySolid(BlockState state) {
+        return !isIgnoredOceanFloorBlock(state);
+    }
+
+    private boolean canReplaceLakeBlock(BlockState state) {
+        var type = state.getBlockType();
+        return !isAercloud(type);
+    }
+
+    private void convertSubmergedGrassToDirt(PopulateContext context, int x, int y, int z) {
+        if (y < MIN_Y || y > MAX_Y) {
+            return;
+        }
+        if (context.getBlockState(x, y, z).getBlockType() == AetherBlockTypes.AETHER_GRASS_BLOCK) {
+            context.setBlockState(x, y, z, AetherBlockTypes.AETHER_DIRT.getDefaultState());
+        }
+    }
+
+    private boolean isIgnoredOceanFloorBlock(BlockState state) {
+        var type = state.getBlockType();
+        return type == BlockTypes.AIR || type == BlockTypes.WATER || isAercloud(type);
+    }
+
+    private boolean isIgnoredWorldSurfaceBlock(BlockState state) {
+        var type = state.getBlockType();
+        return type == BlockTypes.AIR || isAercloud(type);
+    }
+
+    private boolean isAercloud(Object blockType) {
+        return blockType == AetherBlockTypes.COLD_AERCLOUD ||
+               blockType == AetherBlockTypes.BLUE_AERCLOUD ||
+               blockType == AetherBlockTypes.GOLDEN_AERCLOUD;
     }
 
     private void placeCrystalIslandBase(PopulateContext context, int cx, int cy, int cz,
@@ -515,6 +647,10 @@ public class AetherPopulator implements Populator {
                 }
             }
         }
+    }
+
+    private int sampleInclusive(Random random, int min, int max) {
+        return min + random.nextInt(max - min + 1);
     }
 
     private Random createFeatureRandom(int chunkX, int chunkZ, long salt) {

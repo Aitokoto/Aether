@@ -130,6 +130,11 @@ public final class AetherBlockTypes {
                 .lightDampening(3)
                 .build();
 
+        var aercloudGeometry = BlockStateDefinition.Geometry.builder()
+                .identifier("geometry.aether.aercloud")
+                .culling("aether:culling.aercloud")
+                .build();
+
         COLD_AERCLOUD = AllayBlockType
                 .builder(BlockBehaviorImpl.class)
                 .identifier("aether:cold_aercloud")
@@ -137,6 +142,7 @@ public final class AetherBlockTypes {
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(aercloudData))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
+                                .geometry(aercloudGeometry)
                                 .materials(Materials.builder().any(MaterialInstance.blend("cold_aercloud")))
                                 .build()
                 ))
@@ -149,6 +155,7 @@ public final class AetherBlockTypes {
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(aercloudData))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
+                                .geometry(aercloudGeometry)
                                 .materials(Materials.builder().any(MaterialInstance.blend("blue_aercloud")))
                                 .build()
                 ))
@@ -161,6 +168,7 @@ public final class AetherBlockTypes {
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(aercloudData))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
+                                .geometry(aercloudGeometry)
                                 .materials(Materials.builder().any(MaterialInstance.blend("golden_aercloud")))
                                 .build()
                 ))

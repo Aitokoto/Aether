@@ -4,6 +4,8 @@ import net.aitokoto.aether.block.AetherBlockTypes;
 import net.aitokoto.aether.world.feature.tree.CrystalTreeFeature;
 import net.aitokoto.aether.world.feature.tree.GoldenOakTreeFeature;
 import net.aitokoto.aether.world.feature.tree.SkyrootTreeFeature;
+import net.aitokoto.aether.world.noise.SimplexNoise;
+import org.allaymc.api.block.property.type.BlockPropertyTypes;
 import org.allaymc.api.block.type.BlockState;
 import org.allaymc.api.block.type.BlockTypes;
 import org.allaymc.api.world.chunk.UnsafeChunk;
@@ -31,8 +33,18 @@ public class AetherPopulator implements Populator {
     private static final long SPRING_SALT = 0x39D1_62E4L;
     private static final long ORE_SALT = 0x4AB7_90F3L;
     private static final long TREE_SALT = 0x58E2_14C7L;
+    private static final long SURFACE_VEGETATION_SALT = 0x63A5_27DEL;
     private static final long AERCLOUD_SALT = 0x6CF9_5AA2L;
     private static final long CRYSTAL_ISLAND_SALT = 0x7D04_C31BL;
+
+    private static final double GRASS_NOISE_THRESHOLD = -0.8;
+    private static final int PATCH_VERTICAL_BOUNDS = 4;
+    private static final int GRASS_PATCH_TRIES = 32;
+    private static final int FLOWER_PATCH_TRIES = 64;
+    private static final int TALL_GRASS_PATCH_TRIES = 96;
+    private static final int PATCH_XZ_SPREAD = 7;
+    private static final int PATCH_Y_SPREAD = 3;
+    private static final SimplexNoise VEGETATION_DENSITY_NOISE = new SimplexNoise(2345L);
 
     private final long worldSeed;
     private final AetherBiomeSampler biomeSampler;
@@ -76,10 +88,13 @@ public class AetherPopulator implements Populator {
         // 5. Trees (internal biome-driven density; actual chunk biome stays PLAINS for now)
         generateTrees(featureContext, baseX, baseZ, createFeatureRandom(chunkX, chunkZ, TREE_SALT));
 
-        // 6. Aerclouds (small floating clouds)
+        // 6. Surface vegetation patches (grass, flowers, berry bushes)
+        generateSurfaceVegetation(context, baseX, baseZ, createFeatureRandom(chunkX, chunkZ, SURFACE_VEGETATION_SALT));
+
+        // 7. Aerclouds (small floating clouds)
         generateAerclouds(context, baseX, baseZ, createFeatureRandom(chunkX, chunkZ, AERCLOUD_SALT));
 
-        // 7. Crystal Islands
+        // 8. Crystal Islands
         generateCrystalIslands(context, featureContext, baseX, baseZ, createFeatureRandom(chunkX, chunkZ, CRYSTAL_ISLAND_SALT));
 
         return true;
@@ -265,6 +280,188 @@ public class AetherPopulator implements Populator {
         }
 
         return -1;
+    }
+
+    // ---- Surface Vegetation ----
+    // Mirrors The-Aether's vegetal decoration features:
+    // grass_patch, tall_grass_patch, white_flower_patch,
+    // purple_flower_patch, and berry_bush_patch.
+
+    private void generateSurfaceVegetation(PopulateContext context, int baseX, int baseZ, Random random) {
+        BlockState shortGrass = BlockTypes.SHORT_GRASS.getDefaultState();
+        BlockState tallGrassLower = BlockTypes.TALL_GRASS.getDefaultState()
+                .setPropertyValue(BlockPropertyTypes.UPPER_BLOCK_BIT, false);
+        BlockState tallGrassUpper = BlockTypes.TALL_GRASS.getDefaultState()
+                .setPropertyValue(BlockPropertyTypes.UPPER_BLOCK_BIT, true);
+
+        generateLayeredPatches(
+                context,
+                baseX,
+                baseZ,
+                random,
+                sampleNoiseThresholdCount(baseX, baseZ, GRASS_NOISE_THRESHOLD, 5, 10),
+                1,
+                GRASS_PATCH_TRIES,
+                PATCH_XZ_SPREAD,
+                PATCH_Y_SPREAD,
+                shortGrass,
+                null
+        );
+
+        generateLayeredPatches(
+                context,
+                baseX,
+                baseZ,
+                random,
+                sampleNoiseThresholdCount(baseX, baseZ, GRASS_NOISE_THRESHOLD, 0, 7),
+                32,
+                TALL_GRASS_PATCH_TRIES,
+                PATCH_XZ_SPREAD,
+                PATCH_Y_SPREAD,
+                tallGrassLower,
+                tallGrassUpper
+        );
+
+        generateLayeredPatches(
+                context,
+                baseX,
+                baseZ,
+                random,
+                1,
+                8,
+                FLOWER_PATCH_TRIES,
+                PATCH_XZ_SPREAD,
+                PATCH_Y_SPREAD,
+                AetherBlockTypes.WHITE_FLOWER.getDefaultState(),
+                null
+        );
+
+        generateLayeredPatches(
+                context,
+                baseX,
+                baseZ,
+                random,
+                1,
+                16,
+                FLOWER_PATCH_TRIES,
+                PATCH_XZ_SPREAD,
+                PATCH_Y_SPREAD,
+                AetherBlockTypes.PURPLE_FLOWER.getDefaultState(),
+                null
+        );
+
+        generateLayeredPatches(
+                context,
+                baseX,
+                baseZ,
+                random,
+                1,
+                8,
+                GRASS_PATCH_TRIES,
+                PATCH_XZ_SPREAD,
+                PATCH_Y_SPREAD,
+                AetherBlockTypes.BERRY_BUSH.getDefaultState(),
+                null
+        );
+    }
+
+    private void generateLayeredPatches(
+            PopulateContext context,
+            int baseX, int baseZ, Random random,
+            int originRepeats, int rarity, int patchTries, int xzSpread, int ySpread,
+            BlockState lowerState, BlockState upperState
+    ) {
+        for (int repeat = 0; repeat < originRepeats; repeat++) {
+            if (rarity > 1 && random.nextInt(rarity) != 0) {
+                continue;
+            }
+            placeLayeredPatch(context, baseX, baseZ, random, patchTries, xzSpread, ySpread, lowerState, upperState);
+        }
+    }
+
+    private void placeLayeredPatch(
+            PopulateContext context,
+            int baseX, int baseZ, Random random,
+            int patchTries, int xzSpread, int ySpread,
+            BlockState lowerState, BlockState upperState
+    ) {
+        int layer = 0;
+        boolean foundPlacementLayer;
+
+        do {
+            foundPlacementLayer = false;
+            int layerAttempts = random.nextInt(2);
+
+            for (int attempt = 0; attempt < layerAttempts; attempt++) {
+                int x = baseX + random.nextInt(16);
+                int z = baseZ + random.nextInt(16);
+                int y = findOnGroundPosition(context, x, z, layer, PATCH_VERTICAL_BOUNDS);
+                if (y < 0) {
+                    continue;
+                }
+
+                foundPlacementLayer = true;
+                placeSurfacePatch(context, x, y, z, random, patchTries, xzSpread, ySpread, lowerState, upperState);
+            }
+
+            layer++;
+        } while (foundPlacementLayer);
+    }
+
+    private void placeSurfacePatch(
+            PopulateContext context,
+            int originX, int originY, int originZ, Random random,
+            int tries, int xzSpread, int ySpread,
+            BlockState lowerState, BlockState upperState
+    ) {
+        int horizontalRange = xzSpread + 1;
+        int verticalRange = ySpread + 1;
+
+        for (int attempt = 0; attempt < tries; attempt++) {
+            int x = originX + random.nextInt(horizontalRange) - random.nextInt(horizontalRange);
+            int y = originY + random.nextInt(verticalRange) - random.nextInt(verticalRange);
+            int z = originZ + random.nextInt(horizontalRange) - random.nextInt(horizontalRange);
+
+            if (!canPlaceSurfacePlant(context, x, y, z, upperState != null)) {
+                continue;
+            }
+
+            context.setBlockState(x, y, z, lowerState);
+            if (upperState != null) {
+                context.setBlockState(x, y + 1, z, upperState);
+            }
+        }
+    }
+
+    private boolean canPlaceSurfacePlant(PopulateContext context, int x, int y, int z, boolean doubleHeight) {
+        if (y <= MIN_Y || y > MAX_Y) {
+            return false;
+        }
+        if (context.getBlockState(x, y, z).getBlockType() != BlockTypes.AIR) {
+            return false;
+        }
+
+        BlockState below = context.getBlockState(x, y - 1, z);
+        if (!canSupportSurfacePlant(below)) {
+            return false;
+        }
+
+        if (!doubleHeight) {
+            return true;
+        }
+
+        return y < MAX_Y && context.getBlockState(x, y + 1, z).getBlockType() == BlockTypes.AIR;
+    }
+
+    private boolean canSupportSurfacePlant(BlockState state) {
+        var type = state.getBlockType();
+        return type == AetherBlockTypes.AETHER_GRASS_BLOCK ||
+               type == AetherBlockTypes.AETHER_DIRT;
+    }
+
+    private int sampleNoiseThresholdCount(int baseX, int baseZ, double threshold, int belowNoise, int aboveNoise) {
+        double noise = VEGETATION_DENSITY_NOISE.noise(baseX / 200.0, baseZ / 200.0, 0.0);
+        return noise < threshold ? belowNoise : aboveNoise;
     }
 
     // ---- Aerclouds ----
@@ -555,6 +752,15 @@ public class AetherPopulator implements Populator {
         return true;
     }
 
+    private boolean hasVerticalClearance(PopulateContext context, int x, int y, int z, int verticalBounds) {
+        for (int offset = 0; offset < verticalBounds; offset++) {
+            if (context.getBlockState(x, y + offset, z).getBlockType() != BlockTypes.AIR) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private int getSurfaceWaterDepth(WorldFeatureContext context, int x, int z) {
         int oceanFloorTop = findOceanFloorHeight(context, x, z) - 1;
         if (oceanFloorTop < MIN_Y) {
@@ -579,6 +785,24 @@ public class AetherPopulator implements Populator {
             }
         }
         return MIN_Y;
+    }
+
+    private int findOnGroundPosition(PopulateContext context, int x, int z, int layer, int verticalBounds) {
+        int startY = findWorldSurfaceHeight(context, x, z);
+        int found = 0;
+
+        for (int y = startY; y >= MIN_Y + 1; y--) {
+            BlockState state = context.getBlockState(x, y, z);
+            BlockState below = context.getBlockState(x, y - 1, z);
+            if (state.getBlockType() == BlockTypes.AIR && isPlacementSolid(below) && hasVerticalClearance(context, x, y, z, verticalBounds)) {
+                if (found == layer) {
+                    return y;
+                }
+                found++;
+            }
+        }
+
+        return -1;
     }
 
     private int findWorldSurfaceHeight(PopulateContext context, int x, int z) {

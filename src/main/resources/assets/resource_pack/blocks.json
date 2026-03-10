@@ -9,6 +9,12 @@
   "aether:holystone": {
     "sound": "stone"
   },
+  "aether:mossy_holystone": {
+    "sound": "stone"
+  },
+  "aether:holystone_bricks": {
+    "sound": "stone"
+  },
   "aether:icestone": {
     "sound": "stone"
   },
@@ -27,7 +33,13 @@
   "aether:skyroot_log": {
     "sound": "wood"
   },
+  "aether:stripped_skyroot_log": {
+    "sound": "wood"
+  },
   "aether:golden_oak_log": {
+    "sound": "wood"
+  },
+  "aether:skyroot_planks": {
     "sound": "wood"
   },
   "aether:skyroot_leaves": {
@@ -44,5 +56,56 @@
   },
   "aether:berry_bush": {
     "sound": "grass"
+  },
+  "aether:white_flower": {
+    "sound": "grass"
+  },
+  "aether:purple_flower": {
+    "sound": "grass"
+  },
+  "aether:skyroot_stairs": {
+    "sound": "wood"
+  },
+  "aether:holystone_stairs": {
+    "sound": "stone"
+  },
+  "aether:mossy_holystone_stairs": {
+    "sound": "stone"
+  },
+  "aether:holystone_brick_stairs": {
+    "sound": "stone"
+  },
+  "aether:icestone_stairs": {
+    "sound": "stone"
+  },
+  "aether:skyroot_slab": {
+    "sound": "wood"
+  },
+  "aether:skyroot_double_slab": {
+    "sound": "wood"
+  },
+  "aether:holystone_slab": {
+    "sound": "stone"
+  },
+  "aether:holystone_double_slab": {
+    "sound": "stone"
+  },
+  "aether:mossy_holystone_slab": {
+    "sound": "stone"
+  },
+  "aether:mossy_holystone_double_slab": {
+    "sound": "stone"
+  },
+  "aether:holystone_brick_slab": {
+    "sound": "stone"
+  },
+  "aether:holystone_brick_double_slab": {
+    "sound": "stone"
+  },
+  "aether:icestone_slab": {
+    "sound": "stone"
+  },
+  "aether:icestone_double_slab": {
+    "sound": "stone"
   }
 }

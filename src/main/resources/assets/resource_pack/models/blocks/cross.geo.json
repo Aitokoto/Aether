@@ -1,0 +1,44 @@
+{
+    "format_version": "1.21.0",
+    "minecraft:geometry": [
+        {
+            "description": {
+                "identifier": "geometry.aether.cross",
+                "texture_width": 16,
+                "texture_height": 16
+            },
+            "bones": [
+                {
+                    "name": "cross_a",
+                    "pivot": [0, 0, 0],
+                    "rotation": [0, 45, 0],
+                    "cubes": [
+                        {
+                            "origin": [-8, 0, -0.03],
+                            "size": [16, 16, 0.06],
+                            "uv": {
+                                "north": {"uv": [0, 0], "uv_size": [16, 16]},
+                                "south": {"uv": [0, 0], "uv_size": [16, 16]}
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "cross_b",
+                    "pivot": [0, 0, 0],
+                    "rotation": [0, -45, 0],
+                    "cubes": [
+                        {
+                            "origin": [-8, 0, -0.03],
+                            "size": [16, 16, 0.06],
+                            "uv": {
+                                "north": {"uv": [0, 0], "uv_size": [16, 16]},
+                                "south": {"uv": [0, 0], "uv_size": [16, 16]}
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

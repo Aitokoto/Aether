@@ -474,6 +474,20 @@ public final class AetherBlockTypes {
     }
 
     private static void buildStairs(String id, String texture, float hardness, boolean isStone, Consumer<BlockType<?>> setter) {
+        var definitionGenerator = CustomBlockDefinitionGenerator.of(state -> {
+            var direction = state.getPropertyValue(BlockPropertyTypes.MINECRAFT_CARDINAL_DIRECTION);
+            var half = state.getPropertyValue(BlockPropertyTypes.MINECRAFT_VERTICAL_HALF);
+            return BlockStateDefinition.builder()
+                    .geometry(BlockStateDefinition.Geometry.builder()
+                            .identifier(AetherStairsHelper.geometryIdentifier(direction, half))
+                            .boneVisibility("single", AetherBlockPropertyTypes.STAIRS_SHAPE, AetherStairShape.SINGLE)
+                            .boneVisibility("corner", AetherBlockPropertyTypes.STAIRS_SHAPE, AetherStairShape.CORNER)
+                            .boneVisibility("turn", AetherBlockPropertyTypes.STAIRS_SHAPE, AetherStairShape.TURN)
+                            .build())
+                    .materials(Materials.builder().any(texture))
+                    .build();
+        });
+        definitionGenerator.setRotationOffset(180.0f);
         setter.accept(AllayBlockType
                 .builder(BlockStairsBehaviorImpl.class)
                 .identifier(id)
@@ -492,19 +506,7 @@ public final class AetherBlockTypes {
                             .lightDampening(0)
                             .build();
                 }))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.of(state -> {
-                    var direction = state.getPropertyValue(BlockPropertyTypes.MINECRAFT_CARDINAL_DIRECTION);
-                    var half = state.getPropertyValue(BlockPropertyTypes.MINECRAFT_VERTICAL_HALF);
-                    return BlockStateDefinition.builder()
-                            .geometry(BlockStateDefinition.Geometry.builder()
-                                    .identifier(AetherStairsHelper.geometryIdentifier(direction, half))
-                                    .boneVisibility("single", AetherBlockPropertyTypes.STAIRS_SHAPE, AetherStairShape.SINGLE)
-                                    .boneVisibility("corner", AetherBlockPropertyTypes.STAIRS_SHAPE, AetherStairShape.CORNER)
-                                    .boneVisibility("turn", AetherBlockPropertyTypes.STAIRS_SHAPE, AetherStairShape.TURN)
-                                    .build())
-                            .materials(Materials.builder().any(texture))
-                            .build();
-                }))
+                .blockDefinitionGenerator(definitionGenerator)
                 .setBlockTags(isStone ? Set.of(BlockTags.STONE) : Set.of(BlockTags.WOOD))
                 .build());
     }

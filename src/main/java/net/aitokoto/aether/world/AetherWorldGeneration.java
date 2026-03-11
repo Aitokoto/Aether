@@ -1,5 +1,6 @@
 package net.aitokoto.aether.world;
 
+import net.aitokoto.aether.world.feature.AetherWorldFeatures;
 import net.aitokoto.aether.world.feature.tree.CrystalTreeFeature;
 import net.aitokoto.aether.world.feature.tree.GoldenOakTreeFeature;
 import net.aitokoto.aether.world.feature.tree.SkyrootTreeFeature;
@@ -16,16 +17,15 @@ public final class AetherWorldGeneration {
     private AetherWorldGeneration() {}
 
     public static void init() {
-        // Register tree features (auto-registered in Registries.WORLD_FEATURES via AbstractWorldFeature)
-        var skyrootTree = new SkyrootTreeFeature();
-        var goldenOakTree = new GoldenOakTreeFeature();
-        var crystalTree = new CrystalTreeFeature();
-
         // Register AETHER world generator factory
         Registries.WORLD_GENERATOR_FACTORIES.register("AETHER", preset -> {
             long seed = parseSeed(preset);
             var populator = new AetherPopulator(seed);
-            populator.setTreeFeatures(skyrootTree, goldenOakTree, crystalTree);
+            populator.setTreeFeatures(
+                    AetherWorldFeatures.SKYROOT_TREE,
+                    AetherWorldFeatures.GOLDEN_OKA_TREE,
+                    AetherWorldFeatures.CRYSTAL_TREE
+            );
 
             return WorldGenerator.builder()
                     .name("AETHER")

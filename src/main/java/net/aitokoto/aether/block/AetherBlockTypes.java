@@ -32,6 +32,7 @@ import org.allaymc.server.block.type.BlockStateDefinition.Transformation;
 import org.allaymc.server.block.type.CustomBlockDefinitionGenerator;
 
 import java.util.Set;
+import java.util.function.Consumer;
 
 public final class AetherBlockTypes {
 
@@ -471,8 +472,7 @@ public final class AetherBlockTypes {
         buildStairs("aether:icestone_stairs", "icestone", 3.0f, true, s -> ICESTONE_STAIRS = s);
     }
 
-    private static void buildStairs(String id, String texture, float hardness, boolean isStone,
-                                     java.util.function.Consumer<BlockType<?>> setter) {
+    private static void buildStairs(String id, String texture, float hardness, boolean isStone, Consumer<BlockType<?>> setter) {
         setter.accept(AllayBlockType
                 .builder(BlockStairsBehaviorImpl.class)
                 .identifier(id)

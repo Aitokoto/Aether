@@ -8,7 +8,9 @@ import org.allaymc.api.item.creative.CreativeItemGroup;
 import org.allaymc.api.item.recipe.Recipe;
 import org.allaymc.api.item.recipe.ShapedRecipe;
 import org.allaymc.api.item.recipe.ShapelessRecipe;
+import org.allaymc.api.item.recipe.descriptor.ItemDescriptor;
 import org.allaymc.api.item.recipe.descriptor.ItemTypeDescriptor;
+import org.allaymc.api.item.type.ItemTypes;
 import org.allaymc.api.plugin.Plugin;
 import org.allaymc.api.registry.Registries;
 import org.allaymc.api.utils.identifier.Identifier;
@@ -108,6 +110,24 @@ public class Aether extends Plugin {
                     0,
                     ShapedRecipe.PatternHelper.build(List.of("PPP")),
                     Map.of('P', new ItemTypeDescriptor(skyrootPlanks))
+            ));
+
+            // White flower -> white dye
+            recipes.put(new Identifier("aether:white_flower_to_dye"), new ShapelessRecipe(
+                    new Identifier("aether:white_flower_to_dye"),
+                    new ItemStack[]{ItemTypes.WHITE_DYE.createItemStack()},
+                    0,
+                    new ItemDescriptor[]{new ItemTypeDescriptor(AetherBlockTypes.WHITE_FLOWER.getItemType())},
+                    ShapelessRecipe.Type.CRAFTING
+            ));
+
+            // Purple flower -> purple dye
+            recipes.put(new Identifier("aether:purple_flower_to_dye"), new ShapelessRecipe(
+                    new Identifier("aether:purple_flower_to_dye"),
+                    new ItemStack[]{ItemTypes.PURPLE_DYE.createItemStack()},
+                    0,
+                    new ItemDescriptor[]{new ItemTypeDescriptor(AetherBlockTypes.PURPLE_FLOWER.getItemType())},
+                    ShapelessRecipe.Type.CRAFTING
             ));
 
             // Stone stairs and slabs (crafting + stonecutter)

@@ -514,6 +514,8 @@ public final class AetherBlockTypes {
     private static void initSlabs() {
         var slabGeometry = BlockStateDefinition.Geometry.builder()
                 .identifier("geometry.aether.slab")
+                .boneVisibility("bottom", BlockPropertyTypes.MINECRAFT_VERTICAL_HALF, MinecraftVerticalHalf.BOTTOM)
+                .boneVisibility("top", BlockPropertyTypes.MINECRAFT_VERTICAL_HALF, MinecraftVerticalHalf.TOP)
                 .build();
 
         buildSlabPair("aether:skyroot_slab", "aether:skyroot_double_slab", "skyroot_planks", 2.0f, false, slabGeometry);
@@ -551,14 +553,10 @@ public final class AetherBlockTypes {
                             .build();
                 }))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.of(state -> {
-                    var half = state.getPropertyValue(BlockPropertyTypes.MINECRAFT_VERTICAL_HALF);
-                    boolean isTop = half == MinecraftVerticalHalf.TOP;
-                    var tb = isTop ? Transformation.builder().rx(180).build() : null;
-                    var builder = BlockStateDefinition.builder()
+                    return BlockStateDefinition.builder()
                             .geometry(slabGeometry)
-                            .materials(Materials.builder().any(texture));
-                    if (tb != null) builder.transformation(tb);
-                    return builder.build();
+                            .materials(Materials.builder().any(texture))
+                            .build();
                 }))
                 .setBlockTags(slabTags)
                 .build();

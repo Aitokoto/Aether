@@ -38,7 +38,7 @@ public class Aether extends Plugin {
     }
 
     private void registerCreativeItems() {
-        var category = Registries.CREATIVE_ITEMS.getConstructionCategory();
+        var category = Registries.CREATIVE_ITEMS.getNatureCategory();
         var group = category.registerGroup("itemGroup.name.aether", AetherBlockTypes.AETHER_GRASS_BLOCK.getItemType().createItemStack());
 
         registerBlockItem(group, AetherBlockTypes.AETHER_GRASS_BLOCK);

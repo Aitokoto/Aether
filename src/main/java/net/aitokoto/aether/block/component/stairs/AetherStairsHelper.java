@@ -90,8 +90,9 @@ public final class AetherStairsHelper {
             MinecraftCardinalDirection direction,
             MinecraftVerticalHalf half
     ) {
+        var geometryDirection = geometryDirection(direction);
         return "geometry.aether.stair."
-                + direction.name().toLowerCase(Locale.ROOT)
+                + geometryDirection.name().toLowerCase(Locale.ROOT)
                 + "."
                 + half.name().toLowerCase(Locale.ROOT);
     }
@@ -299,11 +300,19 @@ public final class AetherStairsHelper {
     }
 
     private static int horizontalRotation(MinecraftCardinalDirection direction) {
-        return switch (direction) {
+        return switch (geometryDirection(direction)) {
             case NORTH -> 0;
             case EAST -> 270;
             case SOUTH -> 180;
             case WEST -> 90;
+        };
+    }
+
+    private static MinecraftCardinalDirection geometryDirection(MinecraftCardinalDirection direction) {
+        return switch (direction) {
+            case EAST -> MinecraftCardinalDirection.WEST;
+            case WEST -> MinecraftCardinalDirection.EAST;
+            default -> direction;
         };
     }
 

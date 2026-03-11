@@ -1,10 +1,13 @@
 package net.aitokoto.aether.block;
 
-import net.aitokoto.aether.block.component.slab.AetherDoubleSlabBaseComponentImpl;
-import net.aitokoto.aether.block.component.slab.AetherSlabBaseComponentImpl;
 import net.aitokoto.aether.block.component.AetherStrippableComponentImpl;
 import net.aitokoto.aether.block.component.aercloud.BlockAercloudBaseComponentImpl;
 import net.aitokoto.aether.block.component.aercloud.BlockBlueAercloudBaseComponentImpl;
+import net.aitokoto.aether.block.component.stairs.AetherStairsBaseComponentImpl;
+import net.aitokoto.aether.block.component.stairs.AetherStairsHelper;
+import net.aitokoto.aether.block.component.slab.AetherDoubleSlabBaseComponentImpl;
+import net.aitokoto.aether.block.component.slab.AetherSlabBaseComponentImpl;
+import net.aitokoto.aether.block.property.AetherBlockPropertyTypes;
 import org.allaymc.api.block.data.BlockFace;
 import org.allaymc.api.block.data.BlockStateData;
 import org.allaymc.api.block.data.BlockTags;
@@ -13,7 +16,6 @@ import org.allaymc.api.block.property.enums.PillarAxis;
 import org.allaymc.api.block.property.type.BlockPropertyTypes;
 import org.allaymc.api.block.type.BlockType;
 import org.allaymc.api.math.voxelshape.VoxelShape;
-import org.allaymc.server.block.component.BlockStairsBaseComponentImpl;
 import org.allaymc.server.block.component.flower.BlockSmallFlowerBaseComponentImpl;
 import org.allaymc.server.block.component.BlockStateDataComponentImpl;
 import org.allaymc.server.block.impl.BlockBehaviorImpl;
@@ -462,37 +464,26 @@ public final class AetherBlockTypes {
     }
 
     private static void initStairs() {
-        var stairsGeometry = BlockStateDefinition.Geometry.builder()
-                .identifier("geometry.aether.stairs")
-                .build();
-
-        buildStairs("aether:skyroot_stairs", "skyroot_planks", 2.0f, false, s -> SKYROOT_STAIRS = s, stairsGeometry);
-        buildStairs("aether:holystone_stairs", "holystone", 1.5f, true, s -> HOLYSTONE_STAIRS = s, stairsGeometry);
-        buildStairs("aether:mossy_holystone_stairs", "mossy_holystone", 1.5f, true, s -> MOSSY_HOLYSTONE_STAIRS = s, stairsGeometry);
-        buildStairs("aether:holystone_brick_stairs", "holystone_bricks", 1.5f, true, s -> HOLYSTONE_BRICK_STAIRS = s, stairsGeometry);
-        buildStairs("aether:icestone_stairs", "icestone", 3.0f, true, s -> ICESTONE_STAIRS = s, stairsGeometry);
+        buildStairs("aether:skyroot_stairs", "skyroot_planks", 2.0f, false, s -> SKYROOT_STAIRS = s);
+        buildStairs("aether:holystone_stairs", "holystone", 1.5f, true, s -> HOLYSTONE_STAIRS = s);
+        buildStairs("aether:mossy_holystone_stairs", "mossy_holystone", 1.5f, true, s -> MOSSY_HOLYSTONE_STAIRS = s);
+        buildStairs("aether:holystone_brick_stairs", "holystone_bricks", 1.5f, true, s -> HOLYSTONE_BRICK_STAIRS = s);
+        buildStairs("aether:icestone_stairs", "icestone", 3.0f, true, s -> ICESTONE_STAIRS = s);
     }
 
     private static void buildStairs(String id, String texture, float hardness, boolean isStone,
-                                     java.util.function.Consumer<BlockType<?>> setter,
-                                     BlockStateDefinition.Geometry stairsGeometry) {
-        // weirdo_direction uses Allay's EWSN order: 0=East, 1=West, 2=South, 3=North.
+                                     java.util.function.Consumer<BlockType<?>> setter) {
         setter.accept(AllayBlockType
                 .builder(BlockStairsBehaviorImpl.class)
                 .identifier(id)
-                .setProperties(BlockPropertyTypes.WEIRDO_DIRECTION, BlockPropertyTypes.UPSIDE_DOWN_BIT)
-                .setBaseComponentSupplier(BlockStairsBaseComponentImpl::new)
+                .setProperties(
+                        BlockPropertyTypes.MINECRAFT_CARDINAL_DIRECTION,
+                        BlockPropertyTypes.MINECRAFT_VERTICAL_HALF,
+                        AetherBlockPropertyTypes.STAIRS_SHAPE
+                )
+                .setBaseComponentSupplier(AetherStairsBaseComponentImpl::new)
                 .addComponent(BlockStateDataComponentImpl.ofCachedDynamic(state -> {
-                    boolean upsideDown = state.getPropertyValue(BlockPropertyTypes.UPSIDE_DOWN_BIT);
-                    var collisionShape = upsideDown
-                            ? VoxelShape.builder()
-                                .solid(0, 0.5, 0, 1, 1, 1)
-                                .solid(0, 0, 0.5, 1, 0.5, 1)
-                                .build()
-                            : VoxelShape.builder()
-                                .solid(0, 0, 0, 1, 0.5, 1)
-                                .solid(0, 0.5, 0.5, 1, 1, 1)
-                                .build();
+                    var collisionShape = AetherStairsHelper.createCollisionShape(state);
                     return BlockStateData.builder()
                             .hardness(hardness)
                             .collisionShape(collisionShape)
@@ -501,23 +492,13 @@ public final class AetherBlockTypes {
                             .build();
                 }))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.of(state -> {
-                    int direction = state.getPropertyValue(BlockPropertyTypes.WEIRDO_DIRECTION);
-                    boolean upsideDown = state.getPropertyValue(BlockPropertyTypes.UPSIDE_DOWN_BIT);
-                    int ry = switch (direction) {
-                        case 0 -> 90;
-                        case 1 -> 270;
-                        case 2 -> 0;
-                        case 3 -> 180;
-                        default -> 0;
-                    };
-                    var tb = Transformation.builder().ry(ry);
-                    if (upsideDown) {
-                        tb.rx(180);
-                    }
+                    var direction = state.getPropertyValue(BlockPropertyTypes.MINECRAFT_CARDINAL_DIRECTION);
+                    var half = state.getPropertyValue(BlockPropertyTypes.MINECRAFT_VERTICAL_HALF);
+                    var stairShape = state.getPropertyValue(AetherBlockPropertyTypes.STAIRS_SHAPE);
                     return BlockStateDefinition.builder()
-                            .geometry(stairsGeometry)
+                            .geometry(AetherStairsHelper.geometryIdentifier(stairShape))
                             .materials(Materials.builder().any(texture))
-                            .transformation(tb.build())
+                            .transformation(AetherStairsHelper.createTransformation(direction, half))
                             .build();
                 }))
                 .setBlockTags(isStone ? Set.of(BlockTags.STONE) : Set.of(BlockTags.WOOD))

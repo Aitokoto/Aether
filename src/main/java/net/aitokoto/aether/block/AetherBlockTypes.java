@@ -8,6 +8,7 @@ import net.aitokoto.aether.block.component.stairs.AetherStairsHelper;
 import net.aitokoto.aether.block.component.slab.AetherDoubleSlabBaseComponentImpl;
 import net.aitokoto.aether.block.component.slab.AetherSlabBaseComponentImpl;
 import net.aitokoto.aether.block.property.AetherBlockPropertyTypes;
+import net.aitokoto.aether.block.property.enums.AetherStairShape;
 import org.allaymc.api.block.data.BlockFace;
 import org.allaymc.api.block.data.BlockStateData;
 import org.allaymc.api.block.data.BlockTags;
@@ -494,11 +495,14 @@ public final class AetherBlockTypes {
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.of(state -> {
                     var direction = state.getPropertyValue(BlockPropertyTypes.MINECRAFT_CARDINAL_DIRECTION);
                     var half = state.getPropertyValue(BlockPropertyTypes.MINECRAFT_VERTICAL_HALF);
-                    var stairShape = state.getPropertyValue(AetherBlockPropertyTypes.STAIRS_SHAPE);
                     return BlockStateDefinition.builder()
-                            .geometry(AetherStairsHelper.geometryIdentifier(stairShape))
+                            .geometry(BlockStateDefinition.Geometry.builder()
+                                    .identifier(AetherStairsHelper.geometryIdentifier(direction, half))
+                                    .boneVisibility("single", AetherBlockPropertyTypes.STAIRS_SHAPE, AetherStairShape.SINGLE)
+                                    .boneVisibility("corner", AetherBlockPropertyTypes.STAIRS_SHAPE, AetherStairShape.CORNER)
+                                    .boneVisibility("turn", AetherBlockPropertyTypes.STAIRS_SHAPE, AetherStairShape.TURN)
+                                    .build())
                             .materials(Materials.builder().any(texture))
-                            .transformation(AetherStairsHelper.createTransformation(direction, half))
                             .build();
                 }))
                 .setBlockTags(isStone ? Set.of(BlockTags.STONE) : Set.of(BlockTags.WOOD))

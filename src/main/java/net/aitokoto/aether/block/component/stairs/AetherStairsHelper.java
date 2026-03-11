@@ -11,6 +11,7 @@ import org.allaymc.api.math.voxelshape.VoxelShape;
 import org.allaymc.server.block.type.BlockStateDefinition.Transformation;
 
 import java.util.List;
+import java.util.Locale;
 
 public final class AetherStairsHelper {
     private static final List<MinecraftCardinalDirection> DIRECTION_ORDER = List.of(
@@ -85,12 +86,14 @@ public final class AetherStairsHelper {
         return builder.build();
     }
 
-    public static String geometryIdentifier(AetherStairShape stairShape) {
-        return switch (stairShape) {
-            case SINGLE -> "geometry.aether.stair_block";
-            case CORNER -> "geometry.aether.stair_corner_block";
-            case TURN -> "geometry.aether.stair_turn_block";
-        };
+    public static String geometryIdentifier(
+            MinecraftCardinalDirection direction,
+            MinecraftVerticalHalf half
+    ) {
+        return "geometry.aether.stair."
+                + direction.name().toLowerCase(Locale.ROOT)
+                + "."
+                + half.name().toLowerCase(Locale.ROOT);
     }
 
     public static Transformation createTransformation(

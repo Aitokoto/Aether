@@ -84,7 +84,7 @@ public class AetherStairsBaseComponentImpl extends BlockBaseComponentImpl {
         }
 
         var resolvedState = AetherStairsHelper.resolveStairState(block);
-        if (resolvedState.blockStateHash() == currentState.blockStateHash()) {
+        if (resolvedState == currentState) {
             return;
         }
 

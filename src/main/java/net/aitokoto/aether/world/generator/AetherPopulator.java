@@ -85,7 +85,7 @@ public class AetherPopulator implements Populator {
         // 4. Ores
         generateOres(context, baseX, baseZ, createFeatureRandom(chunkX, chunkZ, ORE_SALT));
 
-        // 5. Trees (internal biome-driven density; actual chunk biome stays PLAINS for now)
+        // 5. Trees (density driven by the same skyroot biome sampling used for chunk biomes)
         generateTrees(featureContext, baseX, baseZ, createFeatureRandom(chunkX, chunkZ, TREE_SALT));
 
         // 6. Surface vegetation patches (grass, flowers, berry bushes)
@@ -201,7 +201,6 @@ public class AetherPopulator implements Populator {
     }
 
     // ---- Trees ----
-    // Approximate The-Aether biome partitions internally until real custom biome support exists.
     // Tree density is sampled from a small intra-chunk biome grid, then placed with
     // surface-water-depth + improved-layer style constraints.
     private void generateTrees(WorldFeatureContext featureContext, int baseX, int baseZ, Random random) {

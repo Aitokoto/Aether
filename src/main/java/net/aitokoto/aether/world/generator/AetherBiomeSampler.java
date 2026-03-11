@@ -3,7 +3,8 @@ package net.aitokoto.aether.world.generator;
 import net.aitokoto.aether.world.noise.NormalNoiseSampler;
 
 /**
- * Decoration-only approximation of The-Aether's multi-noise biome split.
+ * Approximation of The-Aether's multi-noise biome split for decoration and
+ * custom biome assignment.
  * This follows the same broad routing shape as the original dimension:
  * {@code shift_x/shift_z -> shifted temperature/vegetation noise -> threshold map}.
  */

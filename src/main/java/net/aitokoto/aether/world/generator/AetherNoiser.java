@@ -1,11 +1,11 @@
 package net.aitokoto.aether.world.generator;
 
 import net.aitokoto.aether.block.AetherBlockTypes;
+import net.aitokoto.aether.world.biome.AetherBiomeTypes;
 import net.aitokoto.aether.world.noise.BlendedNoiseSampler;
 import net.aitokoto.aether.world.noise.SimplexNoise;
 import org.allaymc.api.block.type.BlockState;
 import org.allaymc.api.block.type.BlockTypes;
-import org.allaymc.api.world.biome.BiomeTypes;
 import org.allaymc.api.world.chunk.UnsafeChunk;
 import org.allaymc.api.world.generator.context.NoiseContext;
 import org.allaymc.api.world.generator.function.Noiser;
@@ -54,6 +54,7 @@ public class AetherNoiser implements Noiser {
     private long worldSeed;
     private BlendedNoiseSampler terrainNoise;
     private SimplexNoise surfaceDepthNoise;
+    private AetherBiomeSampler biomeSampler;
 
     @Override
     public void init(String preset) {
@@ -61,6 +62,7 @@ public class AetherNoiser implements Noiser {
         this.worldSeed = seed;
         this.terrainNoise = new BlendedNoiseSampler(seed, 0.25, 0.25, 80.0, 160.0, 8.0);
         this.surfaceDepthNoise = new SimplexNoise(seed + 6666L);
+        this.biomeSampler = new AetherBiomeSampler(seed);
     }
 
     private static long parseSeed(String preset) {
@@ -96,10 +98,9 @@ public class AetherNoiser implements Noiser {
         // Step 2: Interpolate and fill terrain
         for (int localX = 0; localX < 16; localX++) {
             for (int localZ = 0; localZ < 16; localZ++) {
+                var biome = AetherBiomeTypes.fromRegion(this.biomeSampler.sample(worldBaseX + localX, worldBaseZ + localZ));
                 for (int y = chunk.getDimensionInfo().minHeight(); y <= chunk.getDimensionInfo().maxHeight(); y++) {
-                    // TODO: Replace PLAINS with a real Aether biome assignment once core support
-                    // for custom biomes is implemented. PLAINS is a temporary placeholder.
-                    chunk.setBiome(localX, y, localZ, BiomeTypes.PLAINS);
+                    chunk.setBiome(localX, y, localZ, biome);
                 }
 
                 int gridX = localX / GRID_XZ;

@@ -1,9 +1,7 @@
 package net.aitokoto.aether.world;
 
+import net.aitokoto.aether.world.biome.AetherBiomeTypes;
 import net.aitokoto.aether.world.feature.AetherWorldFeatures;
-import net.aitokoto.aether.world.feature.tree.CrystalTreeFeature;
-import net.aitokoto.aether.world.feature.tree.GoldenOakTreeFeature;
-import net.aitokoto.aether.world.feature.tree.SkyrootTreeFeature;
 import net.aitokoto.aether.world.generator.AetherNoiser;
 import net.aitokoto.aether.world.generator.AetherPopulator;
 import org.allaymc.api.registry.Registries;
@@ -17,6 +15,8 @@ public final class AetherWorldGeneration {
     private AetherWorldGeneration() {}
 
     public static void init() {
+        AetherBiomeTypes.init();
+
         // Register AETHER world generator factory
         Registries.WORLD_GENERATOR_FACTORIES.register("AETHER", preset -> {
             long seed = parseSeed(preset);

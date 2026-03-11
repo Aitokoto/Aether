@@ -1,6 +1,5 @@
 package net.aitokoto.aether.block;
 
-import net.aitokoto.aether.block.component.AetherStrippableComponentImpl;
 import net.aitokoto.aether.block.component.aercloud.BlockAercloudBaseComponentImpl;
 import net.aitokoto.aether.block.component.aercloud.BlockBlueAercloudBaseComponentImpl;
 import net.aitokoto.aether.block.component.stairs.AetherStairsBaseComponentImpl;
@@ -18,6 +17,7 @@ import org.allaymc.api.block.property.type.BlockPropertyTypes;
 import org.allaymc.api.block.type.BlockType;
 import org.allaymc.api.item.data.ItemTags;
 import org.allaymc.api.math.voxelshape.VoxelShape;
+import org.allaymc.server.block.component.BlockStrippableComponentImpl;
 import org.allaymc.server.block.component.flower.BlockSmallFlowerBaseComponentImpl;
 import org.allaymc.server.block.component.BlockStateDataComponentImpl;
 import org.allaymc.server.block.impl.BlockBehaviorImpl;
@@ -285,7 +285,7 @@ public final class AetherBlockTypes {
                 .identifier("aether:skyroot_log")
                 .setProperties(BlockPropertyTypes.PILLAR_AXIS)
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(logData))
-                .addComponent(new AetherStrippableComponentImpl(() -> STRIPPED_SKYROOT_LOG))
+                .addComponent(new BlockStrippableComponentImpl(() -> STRIPPED_SKYROOT_LOG))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.of(state -> {
                     var axis = state.getPropertyValue(BlockPropertyTypes.PILLAR_AXIS);
                     var materials = Materials.builder()

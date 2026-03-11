@@ -3,8 +3,8 @@ package net.aitokoto.aether.world.generator;
 import java.util.random.RandomGenerator;
 
 /**
- * Internal decoration-only approximation of The-Aether's skyroot biome split.
- * Actual chunk biome writes remain PLAINS until core custom biome support exists.
+ * Approximation of The-Aether's skyroot biome split used by decoration and
+ * chunk biome assignment.
  */
 public enum AetherBiomeRegion {
     MEADOW,

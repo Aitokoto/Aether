@@ -138,10 +138,7 @@ public class Aether extends Plugin {
         });
     }
 
-    private static void registerStoneStairsAndSlabRecipes(
-            java.util.Map<Identifier, Recipe> recipes,
-            String name, BlockType<?> baseBlock, BlockType<?> stairsBlock, BlockType<?> slabBlock
-    ) {
+    private static void registerStoneStairsAndSlabRecipes(Map<Identifier, Recipe> recipes, String name, BlockType<?> baseBlock, BlockType<?> stairsBlock, BlockType<?> slabBlock) {
         var baseItem = baseBlock.getItemType();
         var stairsItem = stairsBlock.getItemType();
         var slabItem = slabBlock.getItemType();

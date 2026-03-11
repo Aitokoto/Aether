@@ -1,5 +1,6 @@
 package net.aitokoto.aether.block;
 
+import net.aitokoto.aether.block.component.stairs.AetherStairsBaseComponentImpl;
 import net.aitokoto.aether.block.component.slab.AetherDoubleSlabBaseComponentImpl;
 import net.aitokoto.aether.block.component.slab.AetherSlabBaseComponentImpl;
 import net.aitokoto.aether.block.component.AetherStrippableComponentImpl;
@@ -13,7 +14,6 @@ import org.allaymc.api.block.property.enums.PillarAxis;
 import org.allaymc.api.block.property.type.BlockPropertyTypes;
 import org.allaymc.api.block.type.BlockType;
 import org.allaymc.api.math.voxelshape.VoxelShape;
-import org.allaymc.server.block.component.BlockStairsBaseComponentImpl;
 import org.allaymc.server.block.component.flower.BlockSmallFlowerBaseComponentImpl;
 import org.allaymc.server.block.component.BlockStateDataComponentImpl;
 import org.allaymc.server.block.impl.BlockBehaviorImpl;
@@ -476,15 +476,15 @@ public final class AetherBlockTypes {
     private static void buildStairs(String id, String texture, float hardness, boolean isStone,
                                      java.util.function.Consumer<BlockType<?>> setter,
                                      BlockStateDefinition.Geometry stairsGeometry) {
-        // weirdo_direction uses Allay's EWSN order: 0=East, 1=West, 2=South, 3=North.
         setter.accept(AllayBlockType
                 .builder(BlockStairsBehaviorImpl.class)
                 .identifier(id)
-                .setProperties(BlockPropertyTypes.WEIRDO_DIRECTION, BlockPropertyTypes.UPSIDE_DOWN_BIT)
-                .setBaseComponentSupplier(BlockStairsBaseComponentImpl::new)
+                .setProperties(BlockPropertyTypes.MINECRAFT_CARDINAL_DIRECTION, BlockPropertyTypes.MINECRAFT_VERTICAL_HALF)
+                .setBaseComponentSupplier(AetherStairsBaseComponentImpl::new)
                 .addComponent(BlockStateDataComponentImpl.ofCachedDynamic(state -> {
-                    boolean upsideDown = state.getPropertyValue(BlockPropertyTypes.UPSIDE_DOWN_BIT);
-                    var collisionShape = upsideDown
+                    var half = state.getPropertyValue(BlockPropertyTypes.MINECRAFT_VERTICAL_HALF);
+                    boolean isTop = half == MinecraftVerticalHalf.TOP;
+                    var collisionShape = isTop
                             ? VoxelShape.builder()
                                 .solid(0, 0.5, 0, 1, 1, 1)
                                 .solid(0, 0, 0.5, 1, 0.5, 1)
@@ -501,17 +501,16 @@ public final class AetherBlockTypes {
                             .build();
                 }))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.of(state -> {
-                    int direction = state.getPropertyValue(BlockPropertyTypes.WEIRDO_DIRECTION);
-                    boolean upsideDown = state.getPropertyValue(BlockPropertyTypes.UPSIDE_DOWN_BIT);
+                    var direction = state.getPropertyValue(BlockPropertyTypes.MINECRAFT_CARDINAL_DIRECTION);
+                    var half = state.getPropertyValue(BlockPropertyTypes.MINECRAFT_VERTICAL_HALF);
                     int ry = switch (direction) {
-                        case 0 -> 90;
-                        case 1 -> 270;
-                        case 2 -> 0;
-                        case 3 -> 180;
-                        default -> 0;
+                        case SOUTH -> 0;
+                        case WEST -> 270;
+                        case NORTH -> 180;
+                        case EAST -> 90;
                     };
                     var tb = Transformation.builder().ry(ry);
-                    if (upsideDown) {
+                    if (half == MinecraftVerticalHalf.TOP) {
                         tb.rx(180);
                     }
                     return BlockStateDefinition.builder()

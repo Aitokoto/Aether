@@ -16,6 +16,7 @@ import org.allaymc.api.block.property.enums.MinecraftVerticalHalf;
 import org.allaymc.api.block.property.enums.PillarAxis;
 import org.allaymc.api.block.property.type.BlockPropertyTypes;
 import org.allaymc.api.block.type.BlockType;
+import org.allaymc.api.item.data.ItemTags;
 import org.allaymc.api.math.voxelshape.VoxelShape;
 import org.allaymc.server.block.component.flower.BlockSmallFlowerBaseComponentImpl;
 import org.allaymc.server.block.component.BlockStateDataComponentImpl;
@@ -120,7 +121,7 @@ public final class AetherBlockTypes {
                                         .sides("aether_grass_block_side"))
                                 .build()
                 ))
-                .setBlockTags(Set.of(BlockTags.DIRT))
+                .setBlockTags(Set.of(BlockTags.DIRT, BlockTags.GRASS, BlockTags.IS_SHOVEL_ITEM_DESTRUCTIBLE))
                 .build();
 
         AETHER_DIRT = AllayBlockType
@@ -133,7 +134,7 @@ public final class AetherBlockTypes {
                                 .build()
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("aether_dirt"))
-                .setBlockTags(Set.of(BlockTags.DIRT))
+                .setBlockTags(Set.of(BlockTags.DIRT, BlockTags.IS_SHOVEL_ITEM_DESTRUCTIBLE))
                 .build();
 
         HOLYSTONE = AllayBlockType
@@ -145,7 +146,7 @@ public final class AetherBlockTypes {
                                 .build()
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("holystone"))
-                .setBlockTags(Set.of(BlockTags.STONE))
+                .setBlockTags(Set.of(BlockTags.STONE, BlockTags.IS_PICKAXE_ITEM_DESTRUCTIBLE))
                 .build();
 
         MOSSY_HOLYSTONE = AllayBlockType
@@ -157,7 +158,7 @@ public final class AetherBlockTypes {
                                 .build()
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("mossy_holystone"))
-                .setBlockTags(Set.of(BlockTags.STONE))
+                .setBlockTags(Set.of(BlockTags.STONE, BlockTags.IS_PICKAXE_ITEM_DESTRUCTIBLE))
                 .build();
 
         HOLYSTONE_BRICKS = AllayBlockType
@@ -169,7 +170,8 @@ public final class AetherBlockTypes {
                                 .build()
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("holystone_bricks"))
-                .setBlockTags(Set.of(BlockTags.STONE))
+                .setBlockTags(Set.of(BlockTags.STONE, BlockTags.IS_PICKAXE_ITEM_DESTRUCTIBLE))
+                .customizeItemType(builder -> builder.setItemTags(Set.of(ItemTags.STONE_BRICKS)))
                 .build();
 
         ICESTONE = AllayBlockType
@@ -181,7 +183,7 @@ public final class AetherBlockTypes {
                                 .build()
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("icestone"))
-                .setBlockTags(Set.of(BlockTags.STONE))
+                .setBlockTags(Set.of(BlockTags.STONE, BlockTags.IS_PICKAXE_ITEM_DESTRUCTIBLE))
                 .build();
 
         QUICKSOIL = AllayBlockType
@@ -195,7 +197,8 @@ public final class AetherBlockTypes {
                                 .build()
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("quicksoil"))
-                .setBlockTags(Set.of(BlockTags.SAND))
+                .setBlockTags(Set.of(BlockTags.SAND, BlockTags.IS_SHOVEL_ITEM_DESTRUCTIBLE))
+                .customizeItemType(builder -> builder.setItemTags(Set.of(ItemTags.SAND)))
                 .build();
     }
 
@@ -273,7 +276,8 @@ public final class AetherBlockTypes {
                     applyPillarTransformation(builder, axis);
                     return builder.build();
                 }))
-                .setBlockTags(Set.of(BlockTags.LOG))
+                .setBlockTags(Set.of(BlockTags.LOG, BlockTags.IS_AXE_ITEM_DESTRUCTIBLE))
+                .customizeItemType(builder -> builder.setItemTags(Set.of(ItemTags.LOGS, ItemTags.LOGS_THAT_BURN)))
                 .build();
 
         SKYROOT_LOG = AllayBlockType
@@ -292,7 +296,8 @@ public final class AetherBlockTypes {
                     applyPillarTransformation(builder, axis);
                     return builder.build();
                 }))
-                .setBlockTags(Set.of(BlockTags.LOG))
+                .setBlockTags(Set.of(BlockTags.LOG, BlockTags.WOOD, BlockTags.IS_AXE_ITEM_DESTRUCTIBLE))
+                .customizeItemType(builder -> builder.setItemTags(Set.of(ItemTags.LOGS, ItemTags.LOGS_THAT_BURN)))
                 .build();
 
         GOLDEN_OAK_LOG = AllayBlockType
@@ -310,7 +315,8 @@ public final class AetherBlockTypes {
                     applyPillarTransformation(builder, axis);
                     return builder.build();
                 }))
-                .setBlockTags(Set.of(BlockTags.LOG))
+                .setBlockTags(Set.of(BlockTags.LOG, BlockTags.WOOD, BlockTags.IS_AXE_ITEM_DESTRUCTIBLE))
+                .customizeItemType(builder -> builder.setItemTags(Set.of(ItemTags.LOGS, ItemTags.LOGS_THAT_BURN)))
                 .build();
     }
 
@@ -325,7 +331,8 @@ public final class AetherBlockTypes {
                                 .build()
                 ))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("skyroot_planks"))
-                .setBlockTags(Set.of(BlockTags.WOOD))
+                .setBlockTags(Set.of(BlockTags.WOOD, BlockTags.IS_AXE_ITEM_DESTRUCTIBLE))
+                .customizeItemType(builder -> builder.setItemTags(Set.of(ItemTags.PLANKS)))
                 .build();
     }
 
@@ -360,7 +367,7 @@ public final class AetherBlockTypes {
                                 .materials(Materials.builder().any(MaterialInstance.of("skyroot_leaves", BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)))
                                 .build()
                 ))
-                .setBlockTags(Set.of(BlockTags.LEAVES))
+                .setBlockTags(Set.of(BlockTags.LEAVES, BlockTags.IS_HOE_ITEM_DESTRUCTIBLE))
                 .build();
 
         GOLDEN_OAK_LEAVES = AllayBlockType
@@ -373,7 +380,7 @@ public final class AetherBlockTypes {
                                 .materials(Materials.builder().any(MaterialInstance.of("golden_oak_leaves", BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)))
                                 .build()
                 ))
-                .setBlockTags(Set.of(BlockTags.LEAVES))
+                .setBlockTags(Set.of(BlockTags.LEAVES, BlockTags.IS_HOE_ITEM_DESTRUCTIBLE))
                 .build();
 
         CRYSTAL_LEAVES = AllayBlockType
@@ -386,7 +393,7 @@ public final class AetherBlockTypes {
                                 .materials(Materials.builder().any(MaterialInstance.of("crystal_leaves", BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)))
                                 .build()
                 ))
-                .setBlockTags(Set.of(BlockTags.LEAVES))
+                .setBlockTags(Set.of(BlockTags.LEAVES, BlockTags.IS_HOE_ITEM_DESTRUCTIBLE))
                 .build();
 
         CRYSTAL_FRUIT_LEAVES = AllayBlockType
@@ -399,7 +406,7 @@ public final class AetherBlockTypes {
                                 .materials(Materials.builder().any(MaterialInstance.of("crystal_fruit_leaves", BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)))
                                 .build()
                 ))
-                .setBlockTags(Set.of(BlockTags.LEAVES))
+                .setBlockTags(Set.of(BlockTags.LEAVES, BlockTags.IS_HOE_ITEM_DESTRUCTIBLE))
                 .build();
 
         BERRY_BUSH = AllayBlockType
@@ -418,7 +425,7 @@ public final class AetherBlockTypes {
                                 .materials(Materials.builder().any(MaterialInstance.of("berry_bush", BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)))
                                 .build()
                 ))
-                .setBlockTags(Set.of(BlockTags.LEAVES))
+                .setBlockTags(Set.of(BlockTags.LEAVES, BlockTags.IS_HOE_ITEM_DESTRUCTIBLE))
                 .build();
     }
 
@@ -507,7 +514,7 @@ public final class AetherBlockTypes {
                             .build();
                 }))
                 .blockDefinitionGenerator(definitionGenerator)
-                .setBlockTags(isStone ? Set.of(BlockTags.STONE) : Set.of(BlockTags.WOOD))
+                .setBlockTags(isStone ? Set.of(BlockTags.STONE, BlockTags.IS_PICKAXE_ITEM_DESTRUCTIBLE) : Set.of(BlockTags.WOOD, BlockTags.IS_AXE_ITEM_DESTRUCTIBLE))
                 .build());
     }
 
@@ -531,7 +538,7 @@ public final class AetherBlockTypes {
         final BlockType<?>[] slabHolder = new BlockType<?>[1];
         final BlockType<?>[] doubleSlabHolder = new BlockType<?>[1];
 
-        var slabTags = isStone ? Set.of(BlockTags.STONE) : Set.of(BlockTags.WOOD);
+        var slabTags = isStone ? Set.of(BlockTags.STONE, BlockTags.IS_PICKAXE_ITEM_DESTRUCTIBLE) : Set.of(BlockTags.WOOD, BlockTags.IS_AXE_ITEM_DESTRUCTIBLE);
 
         // Build single slab
         var slab = AllayBlockType
@@ -559,6 +566,7 @@ public final class AetherBlockTypes {
                             .build();
                 }))
                 .setBlockTags(slabTags)
+                .customizeItemType(builder -> builder.setItemTags(isStone ? Set.of() : Set.of(ItemTags.WOODEN_SLABS)))
                 .build();
 
         // Build double slab (full block)

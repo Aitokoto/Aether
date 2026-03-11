@@ -8,6 +8,7 @@ import org.allaymc.api.block.property.enums.MinecraftVerticalHalf;
 import org.allaymc.api.block.property.type.BlockPropertyTypes;
 import org.allaymc.api.block.type.BlockState;
 import org.allaymc.api.block.type.BlockType;
+import org.allaymc.api.block.type.BlockTypes;
 import org.allaymc.api.world.Dimension;
 import org.allaymc.server.block.component.BlockBaseComponentImpl;
 import org.joml.Vector3ic;
@@ -34,15 +35,22 @@ public class AetherSlabBaseComponentImpl extends BlockBaseComponentImpl implemen
         var clickedBlock = placementInfo.getClickedBlock();
         switch (face) {
             case UP -> {
-                if (clickedBlock.getBlockType() == this.blockType && clickedBlock.getPropertyValue(BlockPropertyTypes.MINECRAFT_VERTICAL_HALF) == MinecraftVerticalHalf.BOTTOM) {
-                    return dimension.setBlockState(clickedBlockPos, getDoubleSlabBlockType().getDefaultState());
+                if (clickedBlock.getBlockType() == this.blockType &&
+                    clickedBlock.getPropertyValue(BlockPropertyTypes.MINECRAFT_VERTICAL_HALF) == MinecraftVerticalHalf.BOTTOM &&
+                    dimension.setBlockState(clickedBlockPos, getDoubleSlabBlockType().getDefaultState())) {
+                    // NOTICE: this is a workaround to remove the fake block client-side
+                    replaceClientSideFakeBlock(placementInfo, clickedBlockPos);
+                    return true;
                 } else {
                     return dimension.setBlockState(placeBlockPos, blockState.setPropertyValue(BlockPropertyTypes.MINECRAFT_VERTICAL_HALF, MinecraftVerticalHalf.BOTTOM));
                 }
             }
             case DOWN -> {
-                if (clickedBlock.getBlockType() == this.blockType && clickedBlock.getPropertyValue(BlockPropertyTypes.MINECRAFT_VERTICAL_HALF) == MinecraftVerticalHalf.TOP) {
-                    return dimension.setBlockState(clickedBlockPos, getDoubleSlabBlockType().getDefaultState());
+                if (clickedBlock.getBlockType() == this.blockType &&
+                    clickedBlock.getPropertyValue(BlockPropertyTypes.MINECRAFT_VERTICAL_HALF) == MinecraftVerticalHalf.TOP &&
+                    dimension.setBlockState(clickedBlockPos, getDoubleSlabBlockType().getDefaultState())) {
+                    replaceClientSideFakeBlock(placementInfo, clickedBlockPos);
+                    return true;
                 } else {
                     return dimension.setBlockState(placeBlockPos, blockState.setPropertyValue(BlockPropertyTypes.MINECRAFT_VERTICAL_HALF, MinecraftVerticalHalf.TOP));
                 }
@@ -61,13 +69,27 @@ public class AetherSlabBaseComponentImpl extends BlockBaseComponentImpl implemen
         }
 
         var existingHalf = existingBlock.getPropertyValue(BlockPropertyTypes.MINECRAFT_VERTICAL_HALF);
-        var clickedHalf = placementInfo.clickedPos().y() > 0.5f ? MinecraftVerticalHalf.TOP : MinecraftVerticalHalf.BOTTOM;
+        var clickedHalf = placementInfo != null && placementInfo.clickedPos().y() > 0.5f ? MinecraftVerticalHalf.TOP : MinecraftVerticalHalf.BOTTOM;
         if (existingHalf != clickedHalf) {
             dimension.setBlockState(combineBlockPos, getDoubleSlabBlockType().getDefaultState());
+
+            // NOTICE: this is a workaround to remove the fake block client-side
+            if (placementInfo != null) {
+                replaceClientSideFakeBlock(placementInfo, combineBlockPos);
+            }
+
             return true;
         }
 
         return false;
+    }
+
+    // NOTICE: this is a workaround to remove the fake block client-side
+    private static void replaceClientSideFakeBlock(PlayerInteractInfo placementInfo, Vector3ic clickedBlockPos) {
+        var player = placementInfo.player().getController();
+        if (player != null) {
+            player.viewBlockUpdate(placementInfo.blockFace().offsetPos(clickedBlockPos), 0, BlockTypes.AIR.getDefaultState());
+        }
     }
 
     @Override

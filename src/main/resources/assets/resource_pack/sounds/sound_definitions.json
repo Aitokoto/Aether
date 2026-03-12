@@ -1,0 +1,14 @@
+{
+  "format_version": "1.14.0",
+  "sound_definitions": {
+    "block.aercloud.blue_aercloud_bounce": {
+      "category": "block",
+      "sounds": [
+        {
+          "name": "sounds/block/aercloud/blue_aercloud_bounce",
+          "volume": 0.8
+        }
+      ]
+    }
+  }
+}

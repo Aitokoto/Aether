@@ -520,7 +520,7 @@ public final class AetherBlockTypes {
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
                                 .geometry(crossGeometry)
-                                .materials(Materials.builder().any(MaterialInstance.alphaTest("white_flower")))
+                                .materials(Materials.builder().any(buildFlowerMI("white_flower")))
                                 .build()
                 ))
                 .setBlockTags(Set.of(BlockTags.PLANT))
@@ -534,10 +534,19 @@ public final class AetherBlockTypes {
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
                                 .geometry(crossGeometry)
-                                .materials(Materials.builder().any(MaterialInstance.alphaTest("purple_flower")))
+                                .materials(Materials.builder().any(buildFlowerMI("purple_flower")))
                                 .build()
                 ))
                 .setBlockTags(Set.of(BlockTags.PLANT))
+                .build();
+    }
+
+    private static MaterialInstance buildFlowerMI(String texture) {
+        return MaterialInstance.builder()
+                .texture(texture)
+                .renderMethod(BlockStateDefinition.RenderMethod.ALPHA_TEST_SINGLE_SIDED)
+                .ambientOcclusion(false)
+                .faceDimming(false)
                 .build();
     }
 

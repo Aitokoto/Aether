@@ -249,6 +249,7 @@ public final class AetherBlockTypes {
                 .hardness(0f)
                 .isSolid(false)
                 .lightDampening(3)
+                .collisionShape(VoxelShape.builder().solid(0, 0, 0, 1, 0.1, 1).build())
                 .build();
 
         var aercloudGeometry = BlockStateDefinition.Geometry.builder()
@@ -269,19 +270,6 @@ public final class AetherBlockTypes {
                 ))
                 .build();
 
-        BLUE_AERCLOUD = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
-                .identifier("aether:blue_aercloud")
-                .setBaseComponentSupplier(BlockBlueAercloudBaseComponentImpl::new)
-                .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(aercloudData))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
-                        BlockStateDefinition.builder()
-                                .geometry(aercloudGeometry)
-                                .materials(Materials.builder().any(buildAercloudMI("blue_aercloud")))
-                                .build()
-                ))
-                .build();
-
         GOLDEN_AERCLOUD = AllayBlockType
                 .builder(BlockBehaviorImpl.class)
                 .identifier("aether:golden_aercloud")
@@ -291,6 +279,23 @@ public final class AetherBlockTypes {
                         BlockStateDefinition.builder()
                                 .geometry(aercloudGeometry)
                                 .materials(Materials.builder().any(buildAercloudMI("golden_aercloud")))
+                                .build()
+                ))
+                .build();
+
+        BLUE_AERCLOUD = AllayBlockType
+                .builder(BlockBehaviorImpl.class)
+                .identifier("aether:blue_aercloud")
+                .setBaseComponentSupplier(BlockBlueAercloudBaseComponentImpl::new)
+                .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
+                        aercloudData.toBuilder()
+                                .collisionShape(VoxelShape.builder().solid(0, 0, 0, 1, 1, 1).build())
+                                .build()
+                ))
+                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
+                        BlockStateDefinition.builder()
+                                .geometry(aercloudGeometry)
+                                .materials(Materials.builder().any(buildAercloudMI("blue_aercloud")))
                                 .build()
                 ))
                 .build();

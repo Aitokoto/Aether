@@ -1,4 +1,4 @@
-package net.aitokoto.aether.world;
+package net.aitokoto.aether.world.generator;
 
 import net.aitokoto.aether.world.biome.AetherBiomeTypes;
 import net.aitokoto.aether.world.feature.AetherWorldFeatures;
@@ -17,9 +17,8 @@ public final class AetherWorldGeneration {
 
     public static void init() {
         AetherBiomeTypes.init();
-
         Registries.WORLD_GENERATOR_FACTORIES.register("AETHER", preset -> {
-            long seed = parseSeed(preset);
+            long seed = AetherGeneratorUtil.parseSeed(preset);
 
             return WorldGenerator.builder()
                     .name("AETHER")
@@ -43,19 +42,5 @@ public final class AetherWorldGeneration {
                     )
                     .build();
         });
-    }
-
-    private static long parseSeed(String preset) {
-        if (preset != null && !preset.isBlank()) {
-            for (var entry : preset.split("[,;]")) {
-                var parts = entry.split("=", 2);
-                if (parts.length == 2 && parts[0].trim().equalsIgnoreCase("seed")) {
-                    try {
-                        return Long.parseLong(parts[1].trim());
-                    } catch (NumberFormatException ignored) {}
-                }
-            }
-        }
-        return 0L;
     }
 }

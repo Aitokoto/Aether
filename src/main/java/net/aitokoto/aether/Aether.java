@@ -1,7 +1,7 @@
 package net.aitokoto.aether;
 
 import net.aitokoto.aether.block.AetherBlockTypes;
-import net.aitokoto.aether.world.AetherWorldGeneration;
+import net.aitokoto.aether.world.generator.AetherWorldGeneration;
 import org.allaymc.api.block.type.BlockType;
 import org.allaymc.api.item.ItemStack;
 import org.allaymc.api.item.creative.CreativeItemGroup;

@@ -2,8 +2,9 @@ package net.aitokoto.aether.world;
 
 import net.aitokoto.aether.world.biome.AetherBiomeTypes;
 import net.aitokoto.aether.world.feature.AetherWorldFeatures;
-import net.aitokoto.aether.world.generator.AetherNoiser;
-import net.aitokoto.aether.world.generator.AetherPopulator;
+import net.aitokoto.aether.world.generator.noiser.AetherTerrainNoiser;
+import net.aitokoto.aether.world.generator.noiser.BottomAercloudNoiser;
+import net.aitokoto.aether.world.generator.populator.*;
 import org.allaymc.api.registry.Registries;
 import org.allaymc.api.world.generator.WorldGenerator;
 
@@ -17,21 +18,29 @@ public final class AetherWorldGeneration {
     public static void init() {
         AetherBiomeTypes.init();
 
-        // Register AETHER world generator factory
         Registries.WORLD_GENERATOR_FACTORIES.register("AETHER", preset -> {
             long seed = parseSeed(preset);
-            var populator = new AetherPopulator(seed);
-            populator.setTreeFeatures(
-                    AetherWorldFeatures.SKYROOT_TREE,
-                    AetherWorldFeatures.GOLDEN_OKA_TREE,
-                    AetherWorldFeatures.CRYSTAL_TREE
-            );
 
             return WorldGenerator.builder()
                     .name("AETHER")
                     .preset(preset)
-                    .noisers(new AetherNoiser())
-                    .populators(populator)
+                    .noisers(
+                            new AetherTerrainNoiser(),
+                            new BottomAercloudNoiser()
+                    )
+                    .populators(
+                            new QuicksoilPopulator(seed),
+                            new LakePopulator(seed),
+                            new SpringPopulator(seed),
+                            new OrePopulator(seed),
+                            new TreePopulator(seed,
+                                    AetherWorldFeatures.SKYROOT_TREE,
+                                    AetherWorldFeatures.GOLDEN_OKA_TREE,
+                                    AetherWorldFeatures.CRYSTAL_TREE),
+                            new VegetationPopulator(seed),
+                            new AercloudPopulator(seed),
+                            new CrystalIslandPopulator(seed, AetherWorldFeatures.CRYSTAL_TREE)
+                    )
                     .build();
         });
     }

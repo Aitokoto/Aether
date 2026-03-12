@@ -1,4 +1,4 @@
-package net.aitokoto.aether.world.generator;
+package net.aitokoto.aether.world.generator.noiser;
 
 import net.aitokoto.aether.world.biome.AetherBiomeTypes;
 import net.aitokoto.aether.world.noise.NormalNoiseSampler;

@@ -2,6 +2,7 @@ package net.aitokoto.aether.block;
 
 import net.aitokoto.aether.block.component.aercloud.BlockAercloudBaseComponentImpl;
 import net.aitokoto.aether.block.component.aercloud.BlockBlueAercloudBaseComponentImpl;
+import net.aitokoto.aether.block.component.leaves.BlockBerryBushBaseComponentImpl;
 import net.aitokoto.aether.block.component.slab.AetherDoubleSlabBaseComponentImpl;
 import net.aitokoto.aether.block.component.slab.AetherSlabBaseComponentImpl;
 import net.aitokoto.aether.block.component.stairs.AetherStairsBaseComponentImpl;
@@ -20,6 +21,7 @@ import org.allaymc.api.math.voxelshape.VoxelShape;
 import org.allaymc.server.block.component.BlockStateDataComponentImpl;
 import org.allaymc.server.block.component.BlockStrippableComponentImpl;
 import org.allaymc.server.block.component.flower.BlockSmallFlowerBaseComponentImpl;
+import org.allaymc.server.block.component.plant.BlockLeavesBaseComponentImpl;
 import org.allaymc.server.block.impl.*;
 import org.allaymc.server.block.type.AllayBlockType;
 import org.allaymc.server.block.type.BlockStateDefinition;
@@ -297,6 +299,8 @@ public final class AetherBlockTypes {
     private static MaterialInstance buildAercloudMI(String texture) {
         return MaterialInstance.builder()
                 .texture(texture)
+                .ambientOcclusion(true)
+                .faceDimming(true)
                 .build();
     }
 
@@ -394,7 +398,7 @@ public final class AetherBlockTypes {
         var leavesData = BlockStateData.builder()
                 .hardness(0.2f)
                 .isSolid(false)
-                .lightDampening(1)
+                .lightDampening(8)
                 .requiresCorrectToolForDrops(false)
                 .build();
 
@@ -407,6 +411,8 @@ public final class AetherBlockTypes {
         SKYROOT_LEAVES = AllayBlockType
                 .builder(BlockBehaviorImpl.class)
                 .identifier("aether:skyroot_leaves")
+                .setProperties(BlockPropertyTypes.PERSISTENT_BIT, BlockPropertyTypes.UPDATE_BIT)
+                .setBaseComponentSupplier(blockType -> new BlockLeavesBaseComponentImpl(blockType, () -> null, false, false))
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(leavesData))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
@@ -420,6 +426,8 @@ public final class AetherBlockTypes {
         GOLDEN_OAK_LEAVES = AllayBlockType
                 .builder(BlockBehaviorImpl.class)
                 .identifier("aether:golden_oak_leaves")
+                .setProperties(BlockPropertyTypes.PERSISTENT_BIT, BlockPropertyTypes.UPDATE_BIT)
+                .setBaseComponentSupplier(blockType -> new BlockLeavesBaseComponentImpl(blockType, () -> null, false, false))
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(leavesData))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
@@ -433,6 +441,8 @@ public final class AetherBlockTypes {
         CRYSTAL_LEAVES = AllayBlockType
                 .builder(BlockBehaviorImpl.class)
                 .identifier("aether:crystal_leaves")
+                .setProperties(BlockPropertyTypes.PERSISTENT_BIT, BlockPropertyTypes.UPDATE_BIT)
+                .setBaseComponentSupplier(blockType -> new BlockLeavesBaseComponentImpl(blockType, () -> null, false, false))
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(leavesData))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
@@ -446,6 +456,8 @@ public final class AetherBlockTypes {
         CRYSTAL_FRUIT_LEAVES = AllayBlockType
                 .builder(BlockBehaviorImpl.class)
                 .identifier("aether:crystal_fruit_leaves")
+                .setProperties(BlockPropertyTypes.PERSISTENT_BIT, BlockPropertyTypes.UPDATE_BIT)
+                .setBaseComponentSupplier(blockType -> new BlockLeavesBaseComponentImpl(blockType, () -> null, false, false))
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(leavesData))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
@@ -459,6 +471,8 @@ public final class AetherBlockTypes {
         BERRY_BUSH = AllayBlockType
                 .builder(BlockBehaviorImpl.class)
                 .identifier("aether:berry_bush")
+                .setProperties(BlockPropertyTypes.PERSISTENT_BIT, BlockPropertyTypes.UPDATE_BIT)
+                .setBaseComponentSupplier(BlockBerryBushBaseComponentImpl::new)
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(leavesData))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
@@ -474,6 +488,8 @@ public final class AetherBlockTypes {
         return MaterialInstance.builder()
                 .texture(texture)
                 .renderMethod(BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)
+                .ambientOcclusion(true)
+                .faceDimming(true)
                 .build();
     }
 

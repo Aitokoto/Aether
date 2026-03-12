@@ -218,11 +218,7 @@ public final class AetherBlockTypes {
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
                                 .geometry(aercloudGeometry)
-                                .materials(Materials.builder().any(
-                                        MaterialInstance.builder()
-                                                .texture("cold_aercloud")
-                                                .build()
-                                ))
+                                .materials(Materials.builder().any(buildAercloudMI("cold_aercloud")))
                                 .build()
                 ))
                 .build();
@@ -235,11 +231,7 @@ public final class AetherBlockTypes {
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
                                 .geometry(aercloudGeometry)
-                                .materials(Materials.builder().any(
-                                        MaterialInstance.builder()
-                                                .texture("blue_aercloud")
-                                                .build()
-                                ))
+                                .materials(Materials.builder().any(buildAercloudMI("blue_aercloud")))
                                 .build()
                 ))
                 .build();
@@ -252,13 +244,15 @@ public final class AetherBlockTypes {
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
                                 .geometry(aercloudGeometry)
-                                .materials(Materials.builder().any(
-                                        MaterialInstance.builder()
-                                                .texture("golden_aercloud")
-                                                .build()
-                                ))
+                                .materials(Materials.builder().any(buildAercloudMI("golden_aercloud")))
                                 .build()
                 ))
+                .build();
+    }
+
+    private static MaterialInstance buildAercloudMI(String texture) {
+        return MaterialInstance.builder()
+                .texture(texture)
                 .build();
     }
 
@@ -373,7 +367,7 @@ public final class AetherBlockTypes {
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
                                 .geometry(leavesGeometry)
-                                .materials(Materials.builder().any(MaterialInstance.of("skyroot_leaves", BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)))
+                                .materials(Materials.builder().any(buildLeavesMI("skyroot_leaves")))
                                 .build()
                 ))
                 .setBlockTags(Set.of(BlockTags.LEAVES, BlockTags.IS_HOE_ITEM_DESTRUCTIBLE))
@@ -386,7 +380,7 @@ public final class AetherBlockTypes {
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
                                 .geometry(leavesGeometry)
-                                .materials(Materials.builder().any(MaterialInstance.of("golden_oak_leaves", BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)))
+                                .materials(Materials.builder().any(buildLeavesMI("golden_oak_leaves")))
                                 .build()
                 ))
                 .setBlockTags(Set.of(BlockTags.LEAVES, BlockTags.IS_HOE_ITEM_DESTRUCTIBLE))
@@ -399,7 +393,7 @@ public final class AetherBlockTypes {
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
                                 .geometry(leavesGeometry)
-                                .materials(Materials.builder().any(MaterialInstance.of("crystal_leaves", BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)))
+                                .materials(Materials.builder().any(buildLeavesMI("crystal_leaves")))
                                 .build()
                 ))
                 .setBlockTags(Set.of(BlockTags.LEAVES, BlockTags.IS_HOE_ITEM_DESTRUCTIBLE))
@@ -412,7 +406,7 @@ public final class AetherBlockTypes {
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
                                 .geometry(leavesGeometry)
-                                .materials(Materials.builder().any(MaterialInstance.of("crystal_fruit_leaves", BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)))
+                                .materials(Materials.builder().any(buildLeavesMI("crystal_fruit_leaves")))
                                 .build()
                 ))
                 .setBlockTags(Set.of(BlockTags.LEAVES, BlockTags.IS_HOE_ITEM_DESTRUCTIBLE))
@@ -425,10 +419,17 @@ public final class AetherBlockTypes {
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
                                 .geometry(leavesGeometry)
-                                .materials(Materials.builder().any(MaterialInstance.of("berry_bush", BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)))
+                                .materials(Materials.builder().any(buildLeavesMI("berry_bush")))
                                 .build()
                 ))
                 .setBlockTags(Set.of(BlockTags.LEAVES, BlockTags.IS_HOE_ITEM_DESTRUCTIBLE))
+                .build();
+    }
+
+    private static MaterialInstance buildLeavesMI(String texture) {
+        return MaterialInstance.builder()
+                .texture(texture)
+                .renderMethod(BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)
                 .build();
     }
 

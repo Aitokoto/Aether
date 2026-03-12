@@ -25,6 +25,15 @@
     "icestone": {
       "textures": "textures/blocks/icestone"
     },
+    "ambrosium_ore": {
+      "textures": "textures/blocks/ambrosium_ore"
+    },
+    "zanite_ore": {
+      "textures": "textures/blocks/zanite_ore"
+    },
+    "gravitite_ore": {
+      "textures": "textures/blocks/gravitite_ore"
+    },
     "quicksoil": {
       "textures": "textures/blocks/quicksoil"
     },

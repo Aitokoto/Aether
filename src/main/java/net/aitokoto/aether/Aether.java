@@ -50,6 +50,9 @@ public class Aether extends Plugin {
         registerBlockItem(group, AetherBlockTypes.HOLYSTONE_BRICKS);
         registerBlockItem(group, AetherBlockTypes.ICESTONE);
         registerBlockItem(group, AetherBlockTypes.QUICKSOIL);
+        registerBlockItem(group, AetherBlockTypes.AMBROSIUM_ORE);
+        registerBlockItem(group, AetherBlockTypes.ZANITE_ORE);
+        registerBlockItem(group, AetherBlockTypes.GRAVITITE_ORE);
         registerBlockItem(group, AetherBlockTypes.COLD_AERCLOUD);
         registerBlockItem(group, AetherBlockTypes.BLUE_AERCLOUD);
         registerBlockItem(group, AetherBlockTypes.GOLDEN_AERCLOUD);

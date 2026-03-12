@@ -42,6 +42,11 @@ public final class AetherBlockTypes {
     public static BlockType<?> ICESTONE;
     public static BlockType<?> QUICKSOIL;
 
+    // Ores
+    public static BlockType<?> AMBROSIUM_ORE;
+    public static BlockType<?> ZANITE_ORE;
+    public static BlockType<?> GRAVITITE_ORE;
+
     // Aerclouds
     public static BlockType<?> COLD_AERCLOUD;
     public static BlockType<?> BLUE_AERCLOUD;
@@ -90,6 +95,7 @@ public final class AetherBlockTypes {
 
     public static void init() {
         initTerrain();
+        initOres();
         initAerclouds();
         initLogs();
         initPlanks();
@@ -195,6 +201,44 @@ public final class AetherBlockTypes {
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("quicksoil"))
                 .setBlockTags(Set.of(BlockTags.SAND, BlockTags.IS_SHOVEL_ITEM_DESTRUCTIBLE))
                 .customizeItemType(builder -> builder.setItemTags(Set.of(ItemTags.SAND)))
+                .build();
+    }
+
+    private static void initOres() {
+        AMBROSIUM_ORE = AllayBlockType
+                .builder(BlockBehaviorImpl.class)
+                .identifier("aether:ambrosium_ore")
+                .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
+                        BlockStateData.builder()
+                                .hardness(3.0f)
+                                .build()
+                ))
+                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("ambrosium_ore"))
+                .setBlockTags(Set.of(BlockTags.STONE, BlockTags.IS_PICKAXE_ITEM_DESTRUCTIBLE))
+                .build();
+
+        ZANITE_ORE = AllayBlockType
+                .builder(BlockBehaviorImpl.class)
+                .identifier("aether:zanite_ore")
+                .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
+                        BlockStateData.builder()
+                                .hardness(3.0f)
+                                .build()
+                ))
+                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("zanite_ore"))
+                .setBlockTags(Set.of(BlockTags.STONE, BlockTags.IS_PICKAXE_ITEM_DESTRUCTIBLE))
+                .build();
+
+        GRAVITITE_ORE = AllayBlockType
+                .builder(BlockBehaviorImpl.class)
+                .identifier("aether:gravitite_ore")
+                .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
+                        BlockStateData.builder()
+                                .hardness(5.0f)
+                                .build()
+                ))
+                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("gravitite_ore"))
+                .setBlockTags(Set.of(BlockTags.STONE, BlockTags.IS_PICKAXE_ITEM_DESTRUCTIBLE))
                 .build();
     }
 

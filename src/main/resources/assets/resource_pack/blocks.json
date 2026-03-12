@@ -18,6 +18,15 @@
   "aether:icestone": {
     "sound": "stone"
   },
+  "aether:ambrosium_ore": {
+    "sound": "stone"
+  },
+  "aether:zanite_ore": {
+    "sound": "stone"
+  },
+  "aether:gravitite_ore": {
+    "sound": "stone"
+  },
   "aether:quicksoil": {
     "sound": "sand"
   },

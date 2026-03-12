@@ -22,19 +22,7 @@ public class CrystalTreeFeature extends TreeWorldFeature {
     private static final int TREE_HEIGHT = 7;
 
     public CrystalTreeFeature() {
-        super(
-                IDENTIFIER,
-                AetherBlockTypes.SKYROOT_LOG,
-                AetherBlockTypes.CRYSTAL_LEAVES
-        );
-    }
-
-    @Override
-    protected boolean canGrowOn(BlockState blockState) {
-        var type = blockState.getBlockType();
-        return super.canGrowOn(blockState) ||
-               type == AetherBlockTypes.AETHER_GRASS_BLOCK ||
-               type == AetherBlockTypes.AETHER_DIRT;
+        super(IDENTIFIER, AetherBlockTypes.SKYROOT_LOG, AetherBlockTypes.CRYSTAL_LEAVES);
     }
 
     @Override

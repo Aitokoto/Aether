@@ -34,4 +34,5 @@ tile.aether:holystone_brick_slab.name=圣石砖台阶
 tile.aether:holystone_brick_double_slab.name=圣石砖台阶
 tile.aether:icestone_slab.name=冰石台阶
 tile.aether:icestone_double_slab.name=冰石台阶
+
 itemGroup.name.aether=天境往事

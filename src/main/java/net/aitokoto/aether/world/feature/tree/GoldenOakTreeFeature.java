@@ -22,19 +22,7 @@ public class GoldenOakTreeFeature extends TreeWorldFeature {
     private static final int CANOPY_RADIUS = 4;
 
     public GoldenOakTreeFeature() {
-        super(
-                IDENTIFIER,
-                AetherBlockTypes.GOLDEN_OAK_LOG,
-                AetherBlockTypes.GOLDEN_OAK_LEAVES
-        );
-    }
-
-    @Override
-    protected boolean canGrowOn(BlockState blockState) {
-        var type = blockState.getBlockType();
-        return super.canGrowOn(blockState) ||
-               type == AetherBlockTypes.AETHER_GRASS_BLOCK ||
-               type == AetherBlockTypes.AETHER_DIRT;
+        super(IDENTIFIER, AetherBlockTypes.GOLDEN_OAK_LOG, AetherBlockTypes.GOLDEN_OAK_LEAVES);
     }
 
     @Override

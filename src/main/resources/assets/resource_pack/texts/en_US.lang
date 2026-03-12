@@ -34,4 +34,5 @@ tile.aether:holystone_brick_slab.name=Holystone Brick Slab
 tile.aether:holystone_brick_double_slab.name=Holystone Brick Slab
 tile.aether:icestone_slab.name=Icestone Slab
 tile.aether:icestone_double_slab.name=Icestone Slab
+
 itemGroup.name.aether=The Aether

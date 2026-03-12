@@ -3,11 +3,12 @@ package net.aitokoto.aether.world.biome;
 import net.aitokoto.aether.world.generator.AetherBiomeRegion;
 import org.allaymc.api.utils.identifier.Identifier;
 import org.allaymc.api.world.biome.BiomeData;
+import org.allaymc.api.world.biome.BiomeTag;
 import org.allaymc.api.world.biome.BiomeType;
 import org.allaymc.api.world.biome.BiomeTypes;
 import org.allaymc.server.world.biome.AllayBiomeType;
 
-import java.awt.Color;
+import java.awt.*;
 import java.util.List;
 
 /**
@@ -16,6 +17,8 @@ import java.util.List;
  */
 public final class AetherBiomeTypes {
 
+    public static BiomeTag TAG_AETHER;
+
     public static BiomeType SKYROOT_MEADOW;
     public static BiomeType SKYROOT_GROVE;
     public static BiomeType SKYROOT_WOODLAND;
@@ -23,22 +26,20 @@ public final class AetherBiomeTypes {
 
     private static boolean initialized;
 
-    private AetherBiomeTypes() {}
+    private AetherBiomeTypes() {
+    }
 
     public static void init() {
         if (initialized) {
             return;
         }
 
-        // The-Aether's generated biome files currently expose the same climate and water
-        // values for all four skyroot biomes. Allay custom biomes tint plants from
-        // temperature/downfall, so keeping those original values is the closest match.
-        var source = new AetherBiomeSource(0.8f, 0.0f, 0x3F76E4, false);
+        TAG_AETHER = new BiomeTag("aether");
 
-        SKYROOT_MEADOW = register("skyroot_meadow", source);
-        SKYROOT_GROVE = register("skyroot_grove", source);
-        SKYROOT_WOODLAND = register("skyroot_woodland", source);
-        SKYROOT_FOREST = register("skyroot_forest", source);
+        SKYROOT_MEADOW = register("skyroot_meadow");
+        SKYROOT_GROVE = register("skyroot_grove");
+        SKYROOT_WOODLAND = register("skyroot_woodland");
+        SKYROOT_FOREST = register("skyroot_forest");
 
         initialized = true;
     }
@@ -52,38 +53,24 @@ public final class AetherBiomeTypes {
         };
     }
 
-    private static BiomeType register(String path, AetherBiomeSource source) {
-        return new AllayBiomeType(new Identifier("aether", path), buildBiomeData(source));
-    }
-
-    private static BiomeData buildBiomeData(AetherBiomeSource source) {
+    private static BiomeType register(String path) {
         var plains = BiomeTypes.PLAINS.getBiomeData();
-        return BiomeData.builder()
-                .temperature(source.temperature() != null ? source.temperature() : plains.temperature())
-                .downfall(source.downfall() != null ? source.downfall() : plains.downfall())
-                .redSporeDensity(plains.redSporeDensity())
-                .blueSporeDensity(plains.blueSporeDensity())
-                .ashDensity(plains.ashDensity())
-                .whiteAshDensity(plains.whiteAshDensity())
-                .foliageSnow(plains.foliageSnow())
-                .depth(plains.depth())
-                .scale(plains.scale())
-                .mapWaterColor(resolveWaterColor(source.waterColorRgb(), plains))
-                .rain(source.rain() != null ? source.rain() : plains.rain())
-                .tags(List.copyOf(plains.tags()))
-                .build();
+        return new AllayBiomeType(
+                new Identifier("aether", path),
+                BiomeData.builder()
+                        .temperature(0.8f)
+                        .downfall(0.0f)
+                        .redSporeDensity(plains.redSporeDensity())
+                        .blueSporeDensity(plains.blueSporeDensity())
+                        .ashDensity(plains.ashDensity())
+                        .whiteAshDensity(plains.whiteAshDensity())
+                        .foliageSnow(plains.foliageSnow())
+                        .depth(plains.depth())
+                        .scale(plains.scale())
+                        .mapWaterColor(new Color(0x3F76E4))
+                        .rain(false)
+                        .tags(List.of(TAG_AETHER))
+                        .build()
+        );
     }
-
-    private static Color resolveWaterColor(Integer waterColorRgb, BiomeData plains) {
-        if (waterColorRgb == null) {
-            return plains.mapWaterColor();
-        }
-
-        int red = (waterColorRgb >> 16) & 0xFF;
-        int green = (waterColorRgb >> 8) & 0xFF;
-        int blue = waterColorRgb & 0xFF;
-        return new Color(red, green, blue, plains.mapWaterColor().getAlpha());
-    }
-
-    private record AetherBiomeSource(Float temperature, Float downfall, Integer waterColorRgb, Boolean rain) {}
 }

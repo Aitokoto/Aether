@@ -24,19 +24,7 @@ public class SkyrootTreeFeature extends TreeWorldFeature {
     private static final int FOLIAGE_RADIUS = 2;
 
     public SkyrootTreeFeature() {
-        super(
-                IDENTIFIER,
-                AetherBlockTypes.SKYROOT_LOG,
-                AetherBlockTypes.SKYROOT_LEAVES
-        );
-    }
-
-    @Override
-    protected boolean canGrowOn(BlockState blockState) {
-        var type = blockState.getBlockType();
-        return super.canGrowOn(blockState) ||
-               type == AetherBlockTypes.AETHER_GRASS_BLOCK ||
-               type == AetherBlockTypes.AETHER_DIRT;
+        super(IDENTIFIER, AetherBlockTypes.SKYROOT_LOG, AetherBlockTypes.SKYROOT_LEAVES);
     }
 
     @Override
@@ -79,11 +67,8 @@ public class SkyrootTreeFeature extends TreeWorldFeature {
 
     private void placeSkyrootLeavesRow(
             WorldFeatureContext context,
-            int x,
-            int y,
-            int z,
-            int range,
-            int localY,
+            int x, int y, int z,
+            int range, int localY,
             RandomGenerator random,
             ArrayList<Vector3i> placedLeaves
     ) {

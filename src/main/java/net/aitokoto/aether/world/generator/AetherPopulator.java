@@ -1,6 +1,7 @@
 package net.aitokoto.aether.world.generator;
 
 import net.aitokoto.aether.block.AetherBlockTypes;
+import net.aitokoto.aether.world.biome.AetherBiomeTypes;
 import net.aitokoto.aether.world.feature.tree.CrystalTreeFeature;
 import net.aitokoto.aether.world.feature.tree.GoldenOakTreeFeature;
 import net.aitokoto.aether.world.feature.tree.SkyrootTreeFeature;
@@ -47,7 +48,6 @@ public class AetherPopulator implements Populator {
     private static final SimplexNoise VEGETATION_DENSITY_NOISE = new SimplexNoise(2345L);
 
     private final long worldSeed;
-    private final AetherBiomeSampler biomeSampler;
 
     private SkyrootTreeFeature skyrootTree;
     private GoldenOakTreeFeature goldenOakTree;
@@ -55,7 +55,6 @@ public class AetherPopulator implements Populator {
 
     public AetherPopulator(long seed) {
         this.worldSeed = seed;
-        this.biomeSampler = new AetherBiomeSampler(seed);
     }
 
     public void setTreeFeatures(SkyrootTreeFeature skyroot, GoldenOakTreeFeature goldenOak, CrystalTreeFeature crystal) {
@@ -85,8 +84,8 @@ public class AetherPopulator implements Populator {
         // 4. Ores
         generateOres(context, baseX, baseZ, createFeatureRandom(chunkX, chunkZ, ORE_SALT));
 
-        // 5. Trees (density driven by the same skyroot biome sampling used for chunk biomes)
-        generateTrees(featureContext, baseX, baseZ, createFeatureRandom(chunkX, chunkZ, TREE_SALT));
+        // 5. Trees (density driven by the chunk biome data written during noising)
+        generateTrees(featureContext, chunk, baseX, baseZ, createFeatureRandom(chunkX, chunkZ, TREE_SALT));
 
         // 6. Surface vegetation patches (grass, flowers, berry bushes)
         generateSurfaceVegetation(context, baseX, baseZ, createFeatureRandom(chunkX, chunkZ, SURFACE_VEGETATION_SALT));
@@ -203,10 +202,10 @@ public class AetherPopulator implements Populator {
     // ---- Trees ----
     // Tree density is sampled from a small intra-chunk biome grid, then placed with
     // surface-water-depth + improved-layer style constraints.
-    private void generateTrees(WorldFeatureContext featureContext, int baseX, int baseZ, Random random) {
+    private void generateTrees(WorldFeatureContext featureContext, UnsafeChunk chunk, int baseX, int baseZ, Random random) {
         if (skyrootTree == null) return;
 
-        int treeBudget = sampleTreeBudget(baseX, baseZ, random);
+        int treeBudget = sampleTreeBudget(chunk, random);
         if (treeBudget <= 0) {
             return;
         }
@@ -247,13 +246,14 @@ public class AetherPopulator implements Populator {
         }
     }
 
-    private int sampleTreeBudget(int baseX, int baseZ, Random random) {
+    private int sampleTreeBudget(UnsafeChunk chunk, Random random) {
         double total = 0.0;
         int samples = 0;
+        int biomeSampleY = chunk.getDimensionInfo().minHeight();
 
         for (int x = TREE_SAMPLE_SPACING / 2; x < 16; x += TREE_SAMPLE_SPACING) {
             for (int z = TREE_SAMPLE_SPACING / 2; z < 16; z += TREE_SAMPLE_SPACING) {
-                total += this.biomeSampler.sample(baseX + x, baseZ + z).expectedTreeCount();
+                total += AetherBiomeTypes.expectedTreeCount(chunk.getBiome(x, biomeSampleY, z));
                 samples++;
             }
         }

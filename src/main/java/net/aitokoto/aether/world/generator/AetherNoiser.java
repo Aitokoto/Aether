@@ -1,7 +1,6 @@
 package net.aitokoto.aether.world.generator;
 
 import net.aitokoto.aether.block.AetherBlockTypes;
-import net.aitokoto.aether.world.biome.AetherBiomeTypes;
 import net.aitokoto.aether.world.noise.BlendedNoiseSampler;
 import net.aitokoto.aether.world.noise.SimplexNoise;
 import org.allaymc.api.block.type.BlockState;
@@ -98,7 +97,7 @@ public class AetherNoiser implements Noiser {
         // Step 2: Interpolate and fill terrain
         for (int localX = 0; localX < 16; localX++) {
             for (int localZ = 0; localZ < 16; localZ++) {
-                var biome = AetherBiomeTypes.fromRegion(this.biomeSampler.sample(worldBaseX + localX, worldBaseZ + localZ));
+                var biome = this.biomeSampler.sample(worldBaseX + localX, worldBaseZ + localZ);
                 for (int y = chunk.getDimensionInfo().minHeight(); y <= chunk.getDimensionInfo().maxHeight(); y++) {
                     chunk.setBiome(localX, y, localZ, biome);
                 }

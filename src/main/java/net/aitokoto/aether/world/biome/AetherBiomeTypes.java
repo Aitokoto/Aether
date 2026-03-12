@@ -1,6 +1,5 @@
 package net.aitokoto.aether.world.biome;
 
-import net.aitokoto.aether.world.generator.AetherBiomeRegion;
 import org.allaymc.api.utils.identifier.Identifier;
 import org.allaymc.api.world.biome.BiomeData;
 import org.allaymc.api.world.biome.BiomeTag;
@@ -44,13 +43,20 @@ public final class AetherBiomeTypes {
         initialized = true;
     }
 
-    public static BiomeType fromRegion(AetherBiomeRegion region) {
-        return switch (region) {
-            case MEADOW -> SKYROOT_MEADOW;
-            case GROVE -> SKYROOT_GROVE;
-            case WOODLAND -> SKYROOT_WOODLAND;
-            case FOREST -> SKYROOT_FOREST;
-        };
+    public static double expectedTreeCount(BiomeType biomeType) {
+        if (biomeType == SKYROOT_MEADOW) {
+            return 1.0;
+        }
+        if (biomeType == SKYROOT_GROVE) {
+            return 2.1;
+        }
+        if (biomeType == SKYROOT_WOODLAND) {
+            return 5.1;
+        }
+        if (biomeType == SKYROOT_FOREST) {
+            return 6.1;
+        }
+        return 0.0;
     }
 
     private static BiomeType register(String path) {

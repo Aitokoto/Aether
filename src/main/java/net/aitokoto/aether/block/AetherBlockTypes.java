@@ -221,8 +221,6 @@ public final class AetherBlockTypes {
                                 .materials(Materials.builder().any(
                                         MaterialInstance.builder()
                                                 .texture("cold_aercloud")
-                                                .ambientOcclusion(false)
-                                                .faceDimming(false)
                                                 .build()
                                 ))
                                 .build()
@@ -240,8 +238,6 @@ public final class AetherBlockTypes {
                                 .materials(Materials.builder().any(
                                         MaterialInstance.builder()
                                                 .texture("blue_aercloud")
-                                                .ambientOcclusion(false)
-                                                .faceDimming(false)
                                                 .build()
                                 ))
                                 .build()
@@ -259,8 +255,6 @@ public final class AetherBlockTypes {
                                 .materials(Materials.builder().any(
                                         MaterialInstance.builder()
                                                 .texture("golden_aercloud")
-                                                .ambientOcclusion(false)
-                                                .faceDimming(false)
                                                 .build()
                                 ))
                                 .build()

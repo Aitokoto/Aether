@@ -1,6 +1,8 @@
 package net.aitokoto.aether.world.generator;
 
+import net.aitokoto.aether.world.biome.AetherBiomeTypes;
 import net.aitokoto.aether.world.noise.NormalNoiseSampler;
+import org.allaymc.api.world.biome.BiomeType;
 
 /**
  * Approximation of The-Aether's multi-noise biome split for decoration and
@@ -22,7 +24,7 @@ public final class AetherBiomeSampler {
         this.vegetationNoise = new NormalNoiseSampler(seed + 0x7F_26_89L, -7, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
     }
 
-    public AetherBiomeRegion sample(int blockX, int blockZ) {
+    public BiomeType sample(int blockX, int blockZ) {
         double shiftX = sampleShiftX(blockX, blockZ);
         double shiftZ = sampleShiftZ(blockX, blockZ);
         double temperature = clamp(this.temperatureNoise.sample(blockX * XZ_SCALE + shiftX, 0.0, blockZ * XZ_SCALE + shiftZ));
@@ -39,38 +41,44 @@ public final class AetherBiomeSampler {
         return this.shiftNoise.sample(blockZ * XZ_SCALE, blockX * XZ_SCALE, 0.0) * 4.0;
     }
 
-    private static AetherBiomeRegion classify(double temperature, double vegetation) {
+    private static BiomeType classify(double temperature, double vegetation) {
         if (temperature < -0.8) {
-            return AetherBiomeRegion.MEADOW;
+            return AetherBiomeTypes.SKYROOT_MEADOW;
         }
         if (temperature < 0.0) {
-            return vegetation < 0.0 ? AetherBiomeRegion.MEADOW : AetherBiomeRegion.FOREST;
+            return vegetation < 0.0
+                    ? AetherBiomeTypes.SKYROOT_MEADOW
+                    : AetherBiomeTypes.SKYROOT_FOREST;
         }
         if (temperature < 0.4) {
             if (vegetation < 0.0) {
-                return AetherBiomeRegion.GROVE;
+                return AetherBiomeTypes.SKYROOT_GROVE;
             }
-            return vegetation < 0.8 ? AetherBiomeRegion.FOREST : AetherBiomeRegion.GROVE;
+            return vegetation < 0.8
+                    ? AetherBiomeTypes.SKYROOT_FOREST
+                    : AetherBiomeTypes.SKYROOT_GROVE;
         }
         if (temperature < 0.93) {
-            return vegetation < -0.1 ? AetherBiomeRegion.GROVE : AetherBiomeRegion.FOREST;
+            return vegetation < -0.1
+                    ? AetherBiomeTypes.SKYROOT_GROVE
+                    : AetherBiomeTypes.SKYROOT_FOREST;
         }
         if (temperature < 0.94) {
             if (vegetation < -0.6) {
-                return AetherBiomeRegion.MEADOW;
+                return AetherBiomeTypes.SKYROOT_MEADOW;
             }
             if (vegetation < -0.3) {
-                return AetherBiomeRegion.GROVE;
+                return AetherBiomeTypes.SKYROOT_GROVE;
             }
-            return AetherBiomeRegion.FOREST;
+            return AetherBiomeTypes.SKYROOT_FOREST;
         }
         if (vegetation < -0.1) {
-            return AetherBiomeRegion.MEADOW;
+            return AetherBiomeTypes.SKYROOT_MEADOW;
         }
         if (vegetation < 0.8) {
-            return AetherBiomeRegion.WOODLAND;
+            return AetherBiomeTypes.SKYROOT_WOODLAND;
         }
-        return AetherBiomeRegion.FOREST;
+        return AetherBiomeTypes.SKYROOT_FOREST;
     }
 
     private static double clamp(double value) {

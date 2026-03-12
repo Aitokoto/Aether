@@ -218,7 +218,13 @@ public final class AetherBlockTypes {
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
                                 .geometry(aercloudGeometry)
-                                .materials(Materials.builder().any(MaterialInstance.blend("cold_aercloud")))
+                                .materials(Materials.builder().any(
+                                        MaterialInstance.builder()
+                                                .texture("cold_aercloud")
+                                                .ambientOcclusion(false)
+                                                .faceDimming(false)
+                                                .build()
+                                ))
                                 .build()
                 ))
                 .build();
@@ -231,7 +237,13 @@ public final class AetherBlockTypes {
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
                                 .geometry(aercloudGeometry)
-                                .materials(Materials.builder().any(MaterialInstance.blend("blue_aercloud")))
+                                .materials(Materials.builder().any(
+                                        MaterialInstance.builder()
+                                                .texture("blue_aercloud")
+                                                .ambientOcclusion(false)
+                                                .faceDimming(false)
+                                                .build()
+                                ))
                                 .build()
                 ))
                 .build();
@@ -244,7 +256,13 @@ public final class AetherBlockTypes {
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
                                 .geometry(aercloudGeometry)
-                                .materials(Materials.builder().any(MaterialInstance.blend("golden_aercloud")))
+                                .materials(Materials.builder().any(
+                                        MaterialInstance.builder()
+                                                .texture("golden_aercloud")
+                                                .ambientOcclusion(false)
+                                                .faceDimming(false)
+                                                .build()
+                                ))
                                 .build()
                 ))
                 .build();

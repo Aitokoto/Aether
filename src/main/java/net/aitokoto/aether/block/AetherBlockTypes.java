@@ -322,7 +322,7 @@ public final class AetherBlockTypes {
                     applyPillarTransformation(builder, axis);
                     return builder.build();
                 }))
-                .setBlockTags(Set.of(BlockTags.LOG, BlockTags.IS_AXE_ITEM_DESTRUCTIBLE))
+                .setBlockTags(Set.of(BlockTags.LOG, BlockTags.IS_AXE_ITEM_DESTRUCTIBLE, BlockTags.LEAVES_SUPPORTER))
                 .customizeItemType(builder -> builder.setItemTags(Set.of(ItemTags.LOGS, ItemTags.LOGS_THAT_BURN)))
                 .build();
 
@@ -342,7 +342,7 @@ public final class AetherBlockTypes {
                     applyPillarTransformation(builder, axis);
                     return builder.build();
                 }))
-                .setBlockTags(Set.of(BlockTags.LOG, BlockTags.WOOD, BlockTags.IS_AXE_ITEM_DESTRUCTIBLE))
+                .setBlockTags(Set.of(BlockTags.LOG, BlockTags.WOOD, BlockTags.IS_AXE_ITEM_DESTRUCTIBLE, BlockTags.LEAVES_SUPPORTER))
                 .customizeItemType(builder -> builder.setItemTags(Set.of(ItemTags.LOGS, ItemTags.LOGS_THAT_BURN)))
                 .build();
 
@@ -361,7 +361,7 @@ public final class AetherBlockTypes {
                     applyPillarTransformation(builder, axis);
                     return builder.build();
                 }))
-                .setBlockTags(Set.of(BlockTags.LOG, BlockTags.WOOD, BlockTags.IS_AXE_ITEM_DESTRUCTIBLE))
+                .setBlockTags(Set.of(BlockTags.LOG, BlockTags.WOOD, BlockTags.IS_AXE_ITEM_DESTRUCTIBLE, BlockTags.LEAVES_SUPPORTER))
                 .customizeItemType(builder -> builder.setItemTags(Set.of(ItemTags.LOGS, ItemTags.LOGS_THAT_BURN)))
                 .build();
     }

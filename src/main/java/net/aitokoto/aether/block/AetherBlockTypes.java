@@ -2,10 +2,10 @@ package net.aitokoto.aether.block;
 
 import net.aitokoto.aether.block.component.aercloud.BlockAercloudBaseComponentImpl;
 import net.aitokoto.aether.block.component.aercloud.BlockBlueAercloudBaseComponentImpl;
-import net.aitokoto.aether.block.component.stairs.AetherStairsBaseComponentImpl;
-import net.aitokoto.aether.block.component.stairs.AetherStairsHelper;
 import net.aitokoto.aether.block.component.slab.AetherDoubleSlabBaseComponentImpl;
 import net.aitokoto.aether.block.component.slab.AetherSlabBaseComponentImpl;
+import net.aitokoto.aether.block.component.stairs.AetherStairsBaseComponentImpl;
+import net.aitokoto.aether.block.component.stairs.AetherStairsHelper;
 import net.aitokoto.aether.block.property.AetherBlockPropertyTypes;
 import net.aitokoto.aether.block.property.enums.AetherStairShape;
 import org.allaymc.api.block.data.BlockFace;
@@ -17,15 +17,10 @@ import org.allaymc.api.block.property.type.BlockPropertyTypes;
 import org.allaymc.api.block.type.BlockType;
 import org.allaymc.api.item.data.ItemTags;
 import org.allaymc.api.math.voxelshape.VoxelShape;
+import org.allaymc.server.block.component.BlockStateDataComponentImpl;
 import org.allaymc.server.block.component.BlockStrippableComponentImpl;
 import org.allaymc.server.block.component.flower.BlockSmallFlowerBaseComponentImpl;
-import org.allaymc.server.block.component.BlockStateDataComponentImpl;
-import org.allaymc.server.block.impl.BlockBehaviorImpl;
-import org.allaymc.server.block.impl.BlockDoubleSlabBehaviorImpl;
-import org.allaymc.server.block.impl.BlockSlabBehaviorImpl;
-import org.allaymc.server.block.impl.BlockSmallFlowerImpl;
-import org.allaymc.server.block.impl.BlockStairsBehaviorImpl;
-import org.allaymc.server.block.impl.BlockWoodBehaviorImpl;
+import org.allaymc.server.block.impl.*;
 import org.allaymc.server.block.type.AllayBlockType;
 import org.allaymc.server.block.type.BlockStateDefinition;
 import org.allaymc.server.block.type.BlockStateDefinition.MaterialInstance;
@@ -90,7 +85,8 @@ public final class AetherBlockTypes {
     public static BlockType<?> ICESTONE_SLAB;
     public static BlockType<?> ICESTONE_DOUBLE_SLAB;
 
-    private AetherBlockTypes() {}
+    private AetherBlockTypes() {
+    }
 
     public static void init() {
         initTerrain();
@@ -347,6 +343,7 @@ public final class AetherBlockTypes {
     private static void initLeaves() {
         var leavesData = BlockStateData.builder()
                 .hardness(0.2f)
+                .isSolid(false)
                 .lightDampening(1)
                 .requiresCorrectToolForDrops(false)
                 .build();
@@ -412,13 +409,7 @@ public final class AetherBlockTypes {
         BERRY_BUSH = AllayBlockType
                 .builder(BlockBehaviorImpl.class)
                 .identifier("aether:berry_bush")
-                .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
-                        BlockStateData.builder()
-                                .hardness(0.2f)
-                                .isSolid(false)
-                                .lightDampening(0)
-                                .build()
-                ))
+                .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(leavesData))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()
                                 .geometry(leavesGeometry)
@@ -533,7 +524,7 @@ public final class AetherBlockTypes {
     }
 
     private static void buildSlabPair(String slabId, String doubleSlabId, String texture, float hardness, boolean isStone,
-                                       BlockStateDefinition.Geometry slabGeometry) {
+                                      BlockStateDefinition.Geometry slabGeometry) {
         // We need holders for the circular reference between slab and double slab
         final BlockType<?>[] slabHolder = new BlockType<?>[1];
         final BlockType<?>[] doubleSlabHolder = new BlockType<?>[1];
@@ -588,11 +579,26 @@ public final class AetherBlockTypes {
 
         // Assign to the correct static fields
         switch (slabId) {
-            case "aether:skyroot_slab" -> { SKYROOT_SLAB = slab; SKYROOT_DOUBLE_SLAB = doubleSlab; }
-            case "aether:holystone_slab" -> { HOLYSTONE_SLAB = slab; HOLYSTONE_DOUBLE_SLAB = doubleSlab; }
-            case "aether:mossy_holystone_slab" -> { MOSSY_HOLYSTONE_SLAB = slab; MOSSY_HOLYSTONE_DOUBLE_SLAB = doubleSlab; }
-            case "aether:holystone_brick_slab" -> { HOLYSTONE_BRICK_SLAB = slab; HOLYSTONE_BRICK_DOUBLE_SLAB = doubleSlab; }
-            case "aether:icestone_slab" -> { ICESTONE_SLAB = slab; ICESTONE_DOUBLE_SLAB = doubleSlab; }
+            case "aether:skyroot_slab" -> {
+                SKYROOT_SLAB = slab;
+                SKYROOT_DOUBLE_SLAB = doubleSlab;
+            }
+            case "aether:holystone_slab" -> {
+                HOLYSTONE_SLAB = slab;
+                HOLYSTONE_DOUBLE_SLAB = doubleSlab;
+            }
+            case "aether:mossy_holystone_slab" -> {
+                MOSSY_HOLYSTONE_SLAB = slab;
+                MOSSY_HOLYSTONE_DOUBLE_SLAB = doubleSlab;
+            }
+            case "aether:holystone_brick_slab" -> {
+                HOLYSTONE_BRICK_SLAB = slab;
+                HOLYSTONE_BRICK_DOUBLE_SLAB = doubleSlab;
+            }
+            case "aether:icestone_slab" -> {
+                ICESTONE_SLAB = slab;
+                ICESTONE_DOUBLE_SLAB = doubleSlab;
+            }
         }
     }
 }

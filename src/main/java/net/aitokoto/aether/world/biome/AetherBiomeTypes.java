@@ -9,6 +9,7 @@ import org.allaymc.server.world.biome.AllayBiomeType;
 
 import java.awt.*;
 import java.util.List;
+import java.util.random.RandomGenerator;
 
 /**
  * Registers Aether custom biomes using values extracted from The-Aether's generated
@@ -43,20 +44,24 @@ public final class AetherBiomeTypes {
         initialized = true;
     }
 
-    public static double expectedTreeCount(BiomeType biomeType) {
+    public static int sampleTreePlacementPasses(BiomeType biomeType, RandomGenerator random) {
         if (biomeType == SKYROOT_MEADOW) {
-            return 1.0;
+            return 1;
         }
         if (biomeType == SKYROOT_GROVE) {
-            return 2.1;
+            return sampleCountExtra(random, 2, 0.1F, 1);
         }
         if (biomeType == SKYROOT_WOODLAND) {
-            return 5.1;
+            return sampleCountExtra(random, 5, 0.1F, 1);
         }
         if (biomeType == SKYROOT_FOREST) {
-            return 6.1;
+            return sampleCountExtra(random, 6, 0.1F, 1);
         }
-        return 0.0;
+        return 0;
+    }
+
+    private static int sampleCountExtra(RandomGenerator random, int baseCount, float extraChance, int extraCount) {
+        return baseCount + (random.nextFloat() < extraChance ? extraCount : 0);
     }
 
     private static BiomeType register(String path) {

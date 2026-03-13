@@ -36,8 +36,7 @@ public final class AetherWorldGeneration {
                             new OrePopulator(seed),
                             new TreePopulator(seed,
                                     AetherWorldFeatures.SKYROOT_TREE,
-                                    AetherWorldFeatures.GOLDEN_OKA_TREE,
-                                    AetherWorldFeatures.CRYSTAL_TREE),
+                                    AetherWorldFeatures.GOLDEN_OKA_TREE),
                             new VegetationPopulator(seed),
                             new AercloudPopulator(seed),
                             new CrystalIslandPopulator(seed, AetherWorldFeatures.CRYSTAL_TREE)

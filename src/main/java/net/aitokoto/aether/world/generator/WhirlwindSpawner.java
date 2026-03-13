@@ -110,7 +110,7 @@ public class WhirlwindSpawner implements Runnable {
                 .pos(x + 0.5, y, z + 0.5)
                 .rot(random.nextDouble(360.0), 0.0)
                 .build());
-        whirlwind.setAge(ThreadLocalRandom.current().nextInt(whirlwind.getMaxAge()) + 1);
+        whirlwind.setAge(ThreadLocalRandom.current().nextInt(whirlwind.getMaxAge() / 2) + 1);
         this.dimension.getEntityManager().addEntity(whirlwind);
         return true;
     }

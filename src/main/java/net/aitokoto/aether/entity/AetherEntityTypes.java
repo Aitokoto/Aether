@@ -23,17 +23,17 @@ public final class AetherEntityTypes {
             return;
         }
 
-        PASSIVE_WHIRLWIND = registerWhirlwind("passive_whirlwind", 1024);
-        EVIL_WHIRLWIND = registerWhirlwind("evil_whirlwind", 512);
+        PASSIVE_WHIRLWIND = registerWhirlwind("passive_whirlwind", false);
+        EVIL_WHIRLWIND = registerWhirlwind("evil_whirlwind", true);
 
         initialized = true;
     }
 
-    private static EntityType<EntityWhirlwind> registerWhirlwind(String path, int maxAge) {
+    private static EntityType<EntityWhirlwind> registerWhirlwind(String path, boolean evil) {
         return AllayEntityType.builder(EntityWhirlwind.class)
                 .identifier(new Identifier("aether", path))
-                .addComponent(EntityWhirlwindBaseComponentImpl::new, EntityWhirlwindBaseComponentImpl.class)
-                .addComponent(() -> new EntityAgeComponentImpl(maxAge), EntityAgeComponentImpl.class)
+                .addComponent(info -> new EntityWhirlwindBaseComponentImpl(info, evil), EntityWhirlwindBaseComponentImpl.class)
+                .addComponent(() -> new EntityAgeComponentImpl(evil ? 512 : 1024), EntityAgeComponentImpl.class)
                 .build(Aether.class.getClassLoader());
     }
 }

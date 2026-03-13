@@ -9,15 +9,18 @@ import org.joml.primitives.AABBdc;
 
 public class EntityWhirlwindBaseComponentImpl extends EntityBaseComponentImpl {
 
-    public EntityWhirlwindBaseComponentImpl(EntityInitInfo info) {
+    protected final boolean evil;
+
+    public EntityWhirlwindBaseComponentImpl(EntityInitInfo info, boolean evil) {
         super(info);
         this.persistent = false;
+        this.evil = evil;
     }
 
     @Override
     public void onCollideWithEntity(Entity other) {
         if (other instanceof EntityPhysicsComponent physicsComponent) {
-            physicsComponent.addMotion(0, 2, 0);
+            physicsComponent.addMotion(0, evil ? 3 : 2, 0);
         }
     }
 

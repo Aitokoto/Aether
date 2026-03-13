@@ -45,6 +45,7 @@ public final class AetherWorldGeneration {
                     .onDimensionSet(dimension -> {
                         dimension.getWorld().getWorldData().setGameRuleValue(GameRule.DO_DAYLIGHT_CYCLE, false);
                         dimension.getWorld().getWorldData().setTimeOfDay(WorldData.TIME_DAY + 500);
+                        dimension.getScheduler().scheduleRepeating(dimension, new WhirlwindSpawner(dimension), WhirlwindSpawner.SPAWN_PERIOD_TICKS);
                     })
                     .build();
         });

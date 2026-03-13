@@ -11,6 +11,7 @@ public class EntityWhirlwindBaseComponentImpl extends EntityBaseComponentImpl {
 
     public EntityWhirlwindBaseComponentImpl(EntityInitInfo info) {
         super(info);
+        this.persistent = false;
     }
 
     @Override

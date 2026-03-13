@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.aether.passive_whirlwind": {
+      "initial_state": "active",
+      "states": {
+        "active": {
+          "particle_effects": [
+            {
+              "effect": "whirlwind",
+              "locator": "whirlwind_origin"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.aether.evil_whirlwind": {
+      "initial_state": "active",
+      "states": {
+        "active": {
+          "particle_effects": [
+            {
+              "effect": "whirlwind",
+              "locator": "whirlwind_origin"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "aether:passive_whirlwind",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/blocks/aether_dirt"
+      },
+      "geometry": {
+        "default": "geometry.aether.whirlwind"
+      },
+      "particle_effects": {
+        "whirlwind": "aether:passive_whirlwind"
+      },
+      "animations": {
+        "whirlwind_controller": "controller.animation.aether.passive_whirlwind"
+      },
+      "scripts": {
+        "animate": [
+          "whirlwind_controller"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.aether.whirlwind"
+      ]
+    }
+  }
+}

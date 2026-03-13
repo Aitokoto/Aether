@@ -1,0 +1,43 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.aether.whirlwind",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 0.2,
+        "visible_bounds_height": 8.0,
+        "visible_bounds_offset": [
+          0,
+          4.0,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "locators": {
+            "whirlwind_origin": {
+              "offset": [
+                0,
+                0,
+                0
+              ],
+              "rotation": [
+                180,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

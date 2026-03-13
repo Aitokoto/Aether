@@ -3,6 +3,7 @@ package net.aitokoto.aether.block;
 import net.aitokoto.aether.block.component.aercloud.BlockAercloudBaseComponentImpl;
 import net.aitokoto.aether.block.component.aercloud.BlockBlueAercloudBaseComponentImpl;
 import net.aitokoto.aether.block.component.leaves.BlockBerryBushBaseComponentImpl;
+import net.aitokoto.aether.block.component.leaves.BlockGoldenOakLeavesBaseComponentImpl;
 import net.aitokoto.aether.block.component.slab.AetherDoubleSlabBaseComponentImpl;
 import net.aitokoto.aether.block.component.slab.AetherSlabBaseComponentImpl;
 import net.aitokoto.aether.block.component.stairs.AetherStairsBaseComponentImpl;
@@ -432,7 +433,7 @@ public final class AetherBlockTypes {
                 .builder(BlockBehaviorImpl.class)
                 .identifier("aether:golden_oak_leaves")
                 .setProperties(BlockPropertyTypes.PERSISTENT_BIT, BlockPropertyTypes.UPDATE_BIT)
-                .setBaseComponentSupplier(blockType -> new BlockLeavesBaseComponentImpl(blockType, () -> null, false, false))
+                .setBaseComponentSupplier(BlockGoldenOakLeavesBaseComponentImpl::new)
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(leavesData))
                 .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
                         BlockStateDefinition.builder()

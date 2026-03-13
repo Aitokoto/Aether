@@ -9,34 +9,32 @@
       }
     },
     "components": {
-      "minecraft:emitter_lifetime_once": {
-        "active_time": 0.05
+      "minecraft:emitter_local_space": {
+        "position": true
       },
-      "minecraft:emitter_rate_instant": {
-        "num_particles": 6
+      "minecraft:emitter_rate_steady": {
+        "spawn_rate": "Math.random(36, 48)",
+        "max_particles": 192
       },
-      "minecraft:emitter_shape_disc": {
-        "plane_normal": "y",
-        "offset": [0, 0, 0],
-        "radius": 0.25,
-        "direction": "outwards"
+      "minecraft:emitter_lifetime_expression": {
+        "activation_expression": 1,
+        "expiration_expression": 0
       },
+      "minecraft:emitter_shape_point": {},
       "minecraft:particle_lifetime_expression": {
-        "max_lifetime": "Math.random(0.5, 2.0)"
+        "max_lifetime": "Math.random(1.7, 3.8)"
       },
-      "minecraft:particle_initial_speed": 0,
       "minecraft:particle_motion_parametric": {
         "relative_position": [
-          "variable.particle_random_1 * Math.cos(variable.particle_random_2 * 360 + variable.particle_age * 3200) * (0.3 + variable.particle_age * 0.8)",
-          "variable.particle_age * 2.3",
-          "variable.particle_random_1 * Math.sin(variable.particle_random_2 * 360 + variable.particle_age * 3200) * (0.3 + variable.particle_age * 0.8)"
-        ],
-        "direction": [0, 0, 0]
+          "(0.02 + variable.particle_random_1 * 0.045 + variable.particle_age * 0.60) * Math.cos((variable.particle_age * (900 + variable.particle_random_2 * 420)) + (variable.particle_random_1 * 360))",
+          "0.25 + variable.particle_age * (2.15 + variable.particle_random_2 * 0.85)",
+          "(0.02 + variable.particle_random_1 * 0.045 + variable.particle_age * 0.60) * Math.sin((variable.particle_age * (900 + variable.particle_random_2 * 420)) + (variable.particle_random_1 * 360))"
+        ]
       },
       "minecraft:particle_appearance_billboard": {
         "size": [
-          "0.4 * Math.clamp(variable.particle_age / variable.particle_lifetime * 32.0, 0, 1)",
-          "0.4 * Math.clamp(variable.particle_age / variable.particle_lifetime * 32.0, 0, 1)"
+          "0.05 + variable.particle_random_1 * 0.10 + variable.particle_age * 0.08",
+          "0.05 + variable.particle_random_1 * 0.10 + variable.particle_age * 0.08"
         ],
         "facing_camera_mode": "lookat_xyz",
         "uv": {
@@ -55,10 +53,10 @@
       },
       "minecraft:particle_appearance_tinting": {
         "color": [
-          "variable.particle_random_1 * 0.3",
-          "variable.particle_random_1 * 0.3",
-          "variable.particle_random_1 * 0.3",
-          1.0
+          "0.04 + variable.particle_random_1 * 0.08",
+          "0.04 + variable.particle_random_1 * 0.08",
+          "0.04 + variable.particle_random_2 * 0.10",
+          "0.78 - variable.particle_age * 0.22"
         ]
       }
     }

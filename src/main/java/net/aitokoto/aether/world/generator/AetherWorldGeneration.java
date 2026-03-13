@@ -6,6 +6,8 @@ import net.aitokoto.aether.world.generator.noiser.AetherTerrainNoiser;
 import net.aitokoto.aether.world.generator.noiser.BottomAercloudNoiser;
 import net.aitokoto.aether.world.generator.populator.*;
 import org.allaymc.api.registry.Registries;
+import org.allaymc.api.world.WorldData;
+import org.allaymc.api.world.gamerule.GameRule;
 import org.allaymc.api.world.generator.WorldGenerator;
 
 /**
@@ -40,6 +42,10 @@ public final class AetherWorldGeneration {
                             new AercloudPopulator(seed),
                             new CrystalIslandPopulator(seed, AetherWorldFeatures.CRYSTAL_TREE)
                     )
+                    .onDimensionSet(dimension -> {
+                        dimension.getWorld().getWorldData().setGameRuleValue(GameRule.DO_DAYLIGHT_CYCLE, false);
+                        dimension.getWorld().getWorldData().setTimeOfDay(WorldData.TIME_DAY);
+                    })
                     .build();
         });
     }

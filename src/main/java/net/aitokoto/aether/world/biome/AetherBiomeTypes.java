@@ -60,6 +60,12 @@ public final class AetherBiomeTypes {
         return 0;
     }
 
+    public static boolean supportsGoldenOakGroves(BiomeType biomeType) {
+        return biomeType == SKYROOT_GROVE ||
+               biomeType == SKYROOT_WOODLAND ||
+               biomeType == SKYROOT_FOREST;
+    }
+
     private static int sampleCountExtra(RandomGenerator random, int baseCount, float extraChance, int extraCount) {
         return baseCount + (random.nextFloat() < extraChance ? extraCount : 0);
     }

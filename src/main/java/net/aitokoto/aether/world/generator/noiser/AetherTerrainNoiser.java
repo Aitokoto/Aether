@@ -69,7 +69,7 @@ public class AetherTerrainNoiser implements Noiser {
         for (int localX = 0; localX < 16; localX++) {
             for (int localZ = 0; localZ < 16; localZ++) {
                 var biome = this.biomeSampler.sample(worldBaseX + localX, worldBaseZ + localZ);
-                for (int y = chunk.getDimensionInfo().minHeight(); y <= chunk.getDimensionInfo().maxHeight(); y++) {
+                for (int y = chunk.getDimensionType().getMinHeight(); y <= chunk.getDimensionType().getMaxHeight(); y++) {
                     chunk.setBiome(localX, y, localZ, biome);
                 }
 

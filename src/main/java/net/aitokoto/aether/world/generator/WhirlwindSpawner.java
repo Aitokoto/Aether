@@ -155,7 +155,7 @@ public class WhirlwindSpawner implements Runnable {
     }
 
     private int findSpawnY(int x, int z) {
-        int minY = this.dimension.getDimensionInfo().minHeight();
+        int minY = this.dimension.getDimensionType().getMinHeight();
         for (int groundY = this.dimension.getHeight(x, z); groundY >= minY; groundY--) {
             var ground = this.dimension.getBlockState(x, groundY, z);
             if (!ground.getBlockStateData().collisionShape().isFull(BlockFace.UP)) {

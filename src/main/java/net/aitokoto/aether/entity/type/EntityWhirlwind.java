@@ -17,6 +17,10 @@ public class EntityWhirlwind extends EntityImpl implements EntityAgeComponent {
     @Delegate
     private EntityAgeComponent ageComponent;
 
+    protected EntityWhirlwind() {
+        super();
+    }
+
     public EntityWhirlwind(EntityInitInfo initInfo, List<ComponentProvider<? extends Component>> componentProviders) {
         super(initInfo, componentProviders);
     }

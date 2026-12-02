@@ -8,7 +8,7 @@ import org.allaymc.api.block.property.enums.MinecraftVerticalHalf;
 import org.allaymc.api.block.property.type.BlockPropertyTypes;
 import org.allaymc.api.block.type.BlockState;
 import org.allaymc.api.math.voxelshape.VoxelShape;
-import org.allaymc.server.block.type.BlockStateDefinition.Transformation;
+import org.allaymc.server.block.type.CustomBlockStateDefinition.Transformation;
 
 import java.util.List;
 import java.util.Locale;

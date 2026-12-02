@@ -25,11 +25,12 @@ import org.allaymc.server.block.component.flower.BlockSmallFlowerBaseComponentIm
 import org.allaymc.server.block.component.plant.BlockLeavesBaseComponentImpl;
 import org.allaymc.server.block.impl.*;
 import org.allaymc.server.block.type.AllayBlockType;
-import org.allaymc.server.block.type.BlockStateDefinition;
-import org.allaymc.server.block.type.BlockStateDefinition.MaterialInstance;
-import org.allaymc.server.block.type.BlockStateDefinition.Materials;
-import org.allaymc.server.block.type.BlockStateDefinition.Transformation;
-import org.allaymc.server.block.type.CustomBlockDefinitionGenerator;
+import org.allaymc.server.block.type.CustomBlockStateDefinition;
+import org.allaymc.server.block.type.CustomBlockStateDefinition.Geometry;
+import org.allaymc.server.block.type.CustomBlockStateDefinition.MaterialInstance;
+import org.allaymc.server.block.type.CustomBlockStateDefinition.Materials;
+import org.allaymc.server.block.type.CustomBlockStateDefinition.RenderMethod;
+import org.allaymc.server.block.type.CustomBlockStateDefinition.Transformation;
 
 import java.util.Set;
 import java.util.function.Consumer;
@@ -110,7 +111,7 @@ public final class AetherBlockTypes {
 
     private static void initTerrain() {
         AETHER_GRASS_BLOCK = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:aether_grass_block")
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
                         BlockStateData.builder()
@@ -118,19 +119,18 @@ public final class AetherBlockTypes {
                                 .requiresCorrectToolForDrops(false)
                                 .build()
                 ))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
-                        BlockStateDefinition.builder()
-                                .materials(Materials.builder()
-                                        .any("aether_dirt")
-                                        .face(BlockFace.UP, "aether_grass_block_top")
-                                        .sides("aether_grass_block_side"))
-                                .build()
-                ))
+                .customBlockDefinition(CustomBlockStateDefinition.builder()
+                        .materials(Materials.builder()
+                                .any("aether_dirt")
+                                .face(BlockFace.UP, "aether_grass_block_top")
+                                .sides("aether_grass_block_side")
+                                .build())
+                        .build())
                 .setBlockTags(Set.of(BlockTags.DIRT, BlockTags.GRASS, BlockTags.IS_SHOVEL_ITEM_DESTRUCTIBLE))
                 .build();
 
         AETHER_DIRT = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:aether_dirt")
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
                         BlockStateData.builder()
@@ -138,61 +138,61 @@ public final class AetherBlockTypes {
                                 .requiresCorrectToolForDrops(false)
                                 .build()
                 ))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("aether_dirt"))
+                .customBlockDefinition(CustomBlockStateDefinition.ofTexture("aether_dirt"))
                 .setBlockTags(Set.of(BlockTags.DIRT, BlockTags.IS_SHOVEL_ITEM_DESTRUCTIBLE))
                 .build();
 
         HOLYSTONE = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:holystone")
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
                         BlockStateData.builder()
                                 .hardness(1.5f)
                                 .build()
                 ))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("holystone"))
+                .customBlockDefinition(CustomBlockStateDefinition.ofTexture("holystone"))
                 .setBlockTags(Set.of(BlockTags.STONE, BlockTags.IS_PICKAXE_ITEM_DESTRUCTIBLE))
                 .build();
 
         MOSSY_HOLYSTONE = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:mossy_holystone")
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
                         BlockStateData.builder()
                                 .hardness(1.5f)
                                 .build()
                 ))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("mossy_holystone"))
+                .customBlockDefinition(CustomBlockStateDefinition.ofTexture("mossy_holystone"))
                 .setBlockTags(Set.of(BlockTags.STONE, BlockTags.IS_PICKAXE_ITEM_DESTRUCTIBLE))
                 .build();
 
         HOLYSTONE_BRICKS = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:holystone_bricks")
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
                         BlockStateData.builder()
                                 .hardness(1.5f)
                                 .build()
                 ))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("holystone_bricks"))
+                .customBlockDefinition(CustomBlockStateDefinition.ofTexture("holystone_bricks"))
                 .setBlockTags(Set.of(BlockTags.STONE, BlockTags.IS_PICKAXE_ITEM_DESTRUCTIBLE))
                 .customizeItemType(builder -> builder.setItemTags(Set.of(ItemTags.STONE_BRICKS)))
                 .build();
 
         ICESTONE = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:icestone")
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
                         BlockStateData.builder()
                                 .hardness(3.0f)
                                 .build()
                 ))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("icestone"))
+                .customBlockDefinition(CustomBlockStateDefinition.ofTexture("icestone"))
                 .setBlockTags(Set.of(BlockTags.STONE, BlockTags.IS_PICKAXE_ITEM_DESTRUCTIBLE))
                 .build();
 
         QUICKSOIL = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:quicksoil")
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
                         BlockStateData.builder()
@@ -201,7 +201,7 @@ public final class AetherBlockTypes {
                                 .requiresCorrectToolForDrops(false)
                                 .build()
                 ))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("quicksoil"))
+                .customBlockDefinition(CustomBlockStateDefinition.ofTexture("quicksoil"))
                 .setBlockTags(Set.of(BlockTags.SAND, BlockTags.IS_SHOVEL_ITEM_DESTRUCTIBLE))
                 .customizeItemType(builder -> builder.setItemTags(Set.of(ItemTags.SAND)))
                 .build();
@@ -209,38 +209,38 @@ public final class AetherBlockTypes {
 
     private static void initOres() {
         AMBROSIUM_ORE = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:ambrosium_ore")
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
                         BlockStateData.builder()
                                 .hardness(3.0f)
                                 .build()
                 ))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("ambrosium_ore"))
+                .customBlockDefinition(CustomBlockStateDefinition.ofTexture("ambrosium_ore"))
                 .setBlockTags(Set.of(BlockTags.STONE, BlockTags.IS_PICKAXE_ITEM_DESTRUCTIBLE))
                 .build();
 
         ZANITE_ORE = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:zanite_ore")
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
                         BlockStateData.builder()
                                 .hardness(3.0f)
                                 .build()
                 ))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("zanite_ore"))
+                .customBlockDefinition(CustomBlockStateDefinition.ofTexture("zanite_ore"))
                 .setBlockTags(Set.of(BlockTags.STONE, BlockTags.IS_PICKAXE_ITEM_DESTRUCTIBLE))
                 .build();
 
         GRAVITITE_ORE = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:gravitite_ore")
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
                         BlockStateData.builder()
                                 .hardness(5.0f)
                                 .build()
                 ))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("gravitite_ore"))
+                .customBlockDefinition(CustomBlockStateDefinition.ofTexture("gravitite_ore"))
                 .setBlockTags(Set.of(BlockTags.STONE, BlockTags.IS_PICKAXE_ITEM_DESTRUCTIBLE))
                 .build();
     }
@@ -253,39 +253,35 @@ public final class AetherBlockTypes {
                 .collisionShape(VoxelShape.builder().solid(0, 0, 0, 1, 0.1, 1).build())
                 .build();
 
-        var aercloudGeometry = BlockStateDefinition.Geometry.builder()
+        var aercloudGeometry = Geometry.builder()
                 .identifier("geometry.aether.aercloud")
                 .culling("aether:culling.aercloud")
                 .build();
 
         COLD_AERCLOUD = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:cold_aercloud")
                 .setBaseComponentSupplier(BlockAercloudBaseComponentImpl::new)
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(aercloudData))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
-                        BlockStateDefinition.builder()
-                                .geometry(aercloudGeometry)
-                                .materials(Materials.builder().any(buildAercloudMI("cold_aercloud")))
-                                .build()
-                ))
+                .customBlockDefinition(CustomBlockStateDefinition.builder()
+                        .geometry(aercloudGeometry)
+                        .materials(Materials.builder().any(buildAercloudMI("cold_aercloud")).build())
+                        .build())
                 .build();
 
         GOLDEN_AERCLOUD = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:golden_aercloud")
                 .setBaseComponentSupplier(BlockAercloudBaseComponentImpl::new)
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(aercloudData))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
-                        BlockStateDefinition.builder()
-                                .geometry(aercloudGeometry)
-                                .materials(Materials.builder().any(buildAercloudMI("golden_aercloud")))
-                                .build()
-                ))
+                .customBlockDefinition(CustomBlockStateDefinition.builder()
+                        .geometry(aercloudGeometry)
+                        .materials(Materials.builder().any(buildAercloudMI("golden_aercloud")).build())
+                        .build())
                 .build();
 
         BLUE_AERCLOUD = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:blue_aercloud")
                 .setBaseComponentSupplier(BlockBlueAercloudBaseComponentImpl::new)
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
@@ -293,12 +289,10 @@ public final class AetherBlockTypes {
                                 .collisionShape(VoxelShape.builder().solid(0, 0, 0, 1, 1, 1).build())
                                 .build()
                 ))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
-                        BlockStateDefinition.builder()
-                                .geometry(aercloudGeometry)
-                                .materials(Materials.builder().any(buildAercloudMI("blue_aercloud")))
-                                .build()
-                ))
+                .customBlockDefinition(CustomBlockStateDefinition.builder()
+                        .geometry(aercloudGeometry)
+                        .materials(Materials.builder().any(buildAercloudMI("blue_aercloud")).build())
+                        .build())
                 .build();
     }
 
@@ -318,20 +312,21 @@ public final class AetherBlockTypes {
 
         // Stripped skyroot log must be registered first (referenced by skyroot log's strippable component)
         STRIPPED_SKYROOT_LOG = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:stripped_skyroot_log")
                 .setProperties(BlockPropertyTypes.PILLAR_AXIS)
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(logData))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.of(state -> {
+                .customBlockDefinition(state -> {
                     var axis = state.getPropertyValue(BlockPropertyTypes.PILLAR_AXIS);
                     var materials = Materials.builder()
                             .any("stripped_skyroot_log_side")
                             .face(BlockFace.UP, "stripped_skyroot_log_top")
-                            .face(BlockFace.DOWN, "stripped_skyroot_log_top");
-                    var builder = BlockStateDefinition.builder().materials(materials);
+                            .face(BlockFace.DOWN, "stripped_skyroot_log_top")
+                            .build();
+                    var builder = CustomBlockStateDefinition.builder().materials(materials);
                     applyPillarTransformation(builder, axis);
                     return builder.build();
-                }))
+                })
                 .setBlockTags(Set.of(BlockTags.LOG, BlockTags.IS_AXE_ITEM_DESTRUCTIBLE, BlockTags.LEAVES_SUPPORTER))
                 .customizeItemType(builder -> builder.setItemTags(Set.of(ItemTags.LOGS, ItemTags.LOGS_THAT_BURN)))
                 .build();
@@ -342,35 +337,37 @@ public final class AetherBlockTypes {
                 .setProperties(BlockPropertyTypes.PILLAR_AXIS)
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(logData))
                 .addComponent(new BlockStrippableComponentImpl(() -> STRIPPED_SKYROOT_LOG))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.of(state -> {
+                .customBlockDefinition(state -> {
                     var axis = state.getPropertyValue(BlockPropertyTypes.PILLAR_AXIS);
                     var materials = Materials.builder()
                             .any("skyroot_log_side")
                             .face(BlockFace.UP, "skyroot_log_top")
-                            .face(BlockFace.DOWN, "skyroot_log_top");
-                    var builder = BlockStateDefinition.builder().materials(materials);
+                            .face(BlockFace.DOWN, "skyroot_log_top")
+                            .build();
+                    var builder = CustomBlockStateDefinition.builder().materials(materials);
                     applyPillarTransformation(builder, axis);
                     return builder.build();
-                }))
+                })
                 .setBlockTags(Set.of(BlockTags.LOG, BlockTags.WOOD, BlockTags.IS_AXE_ITEM_DESTRUCTIBLE, BlockTags.LEAVES_SUPPORTER))
                 .customizeItemType(builder -> builder.setItemTags(Set.of(ItemTags.LOGS, ItemTags.LOGS_THAT_BURN)))
                 .build();
 
         GOLDEN_OAK_LOG = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:golden_oak_log")
                 .setProperties(BlockPropertyTypes.PILLAR_AXIS)
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(logData))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.of(state -> {
+                .customBlockDefinition(state -> {
                     var axis = state.getPropertyValue(BlockPropertyTypes.PILLAR_AXIS);
                     var materials = Materials.builder()
                             .any("golden_oak_log_side")
                             .face(BlockFace.UP, "golden_oak_log_top")
-                            .face(BlockFace.DOWN, "golden_oak_log_top");
-                    var builder = BlockStateDefinition.builder().materials(materials);
+                            .face(BlockFace.DOWN, "golden_oak_log_top")
+                            .build();
+                    var builder = CustomBlockStateDefinition.builder().materials(materials);
                     applyPillarTransformation(builder, axis);
                     return builder.build();
-                }))
+                })
                 .setBlockTags(Set.of(BlockTags.LOG, BlockTags.WOOD, BlockTags.IS_AXE_ITEM_DESTRUCTIBLE, BlockTags.LEAVES_SUPPORTER))
                 .customizeItemType(builder -> builder.setItemTags(Set.of(ItemTags.LOGS, ItemTags.LOGS_THAT_BURN)))
                 .build();
@@ -378,7 +375,7 @@ public final class AetherBlockTypes {
 
     private static void initPlanks() {
         SKYROOT_PLANKS = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:skyroot_planks")
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(
                         BlockStateData.builder()
@@ -386,13 +383,13 @@ public final class AetherBlockTypes {
                                 .requiresCorrectToolForDrops(false)
                                 .build()
                 ))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture("skyroot_planks"))
+                .customBlockDefinition(CustomBlockStateDefinition.ofTexture("skyroot_planks"))
                 .setBlockTags(Set.of(BlockTags.WOOD, BlockTags.IS_AXE_ITEM_DESTRUCTIBLE))
                 .customizeItemType(builder -> builder.setItemTags(Set.of(ItemTags.PLANKS)))
                 .build();
     }
 
-    private static void applyPillarTransformation(BlockStateDefinition.BlockStateDefinitionBuilder builder, PillarAxis axis) {
+    private static void applyPillarTransformation(CustomBlockStateDefinition.CustomBlockStateDefinitionBuilder builder, PillarAxis axis) {
         switch (axis) {
             case X -> builder.transformation(Transformation.builder().rz(90).build());
             case Z -> builder.transformation(Transformation.builder().rx(90).build());
@@ -408,84 +405,74 @@ public final class AetherBlockTypes {
                 .requiresCorrectToolForDrops(false)
                 .build();
 
-        var leavesGeometry = BlockStateDefinition.Geometry.builder()
+        var leavesGeometry = Geometry.builder()
                 .identifier("geometry.aether.leaves")
                 .culling("aether:culling.leaves")
                 .cullingLayer("minecraft:culling_layer.leaves")
                 .build();
 
         SKYROOT_LEAVES = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:skyroot_leaves")
                 .setProperties(BlockPropertyTypes.PERSISTENT_BIT, BlockPropertyTypes.UPDATE_BIT)
                 .setBaseComponentSupplier(blockType -> new BlockLeavesBaseComponentImpl(blockType, () -> null, false, false))
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(leavesData))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
-                        BlockStateDefinition.builder()
-                                .geometry(leavesGeometry)
-                                .materials(Materials.builder().any(buildLeavesMI("skyroot_leaves")))
-                                .build()
-                ))
+                .customBlockDefinition(CustomBlockStateDefinition.builder()
+                        .geometry(leavesGeometry)
+                        .materials(Materials.builder().any(buildLeavesMI("skyroot_leaves")).build())
+                        .build())
                 .setBlockTags(Set.of(BlockTags.LEAVES, BlockTags.IS_HOE_ITEM_DESTRUCTIBLE))
                 .build();
 
         GOLDEN_OAK_LEAVES = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:golden_oak_leaves")
                 .setProperties(BlockPropertyTypes.PERSISTENT_BIT, BlockPropertyTypes.UPDATE_BIT)
                 .setBaseComponentSupplier(BlockGoldenOakLeavesBaseComponentImpl::new)
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(leavesData))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
-                        BlockStateDefinition.builder()
-                                .geometry(leavesGeometry)
-                                .materials(Materials.builder().any(buildLeavesMI("golden_oak_leaves")))
-                                .build()
-                ))
+                .customBlockDefinition(CustomBlockStateDefinition.builder()
+                        .geometry(leavesGeometry)
+                        .materials(Materials.builder().any(buildLeavesMI("golden_oak_leaves")).build())
+                        .build())
                 .setBlockTags(Set.of(BlockTags.LEAVES, BlockTags.IS_HOE_ITEM_DESTRUCTIBLE))
                 .build();
 
         CRYSTAL_LEAVES = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:crystal_leaves")
                 .setProperties(BlockPropertyTypes.PERSISTENT_BIT, BlockPropertyTypes.UPDATE_BIT)
                 .setBaseComponentSupplier(blockType -> new BlockLeavesBaseComponentImpl(blockType, () -> null, false, false))
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(leavesData))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
-                        BlockStateDefinition.builder()
-                                .geometry(leavesGeometry)
-                                .materials(Materials.builder().any(buildLeavesMI("crystal_leaves")))
-                                .build()
-                ))
+                .customBlockDefinition(CustomBlockStateDefinition.builder()
+                        .geometry(leavesGeometry)
+                        .materials(Materials.builder().any(buildLeavesMI("crystal_leaves")).build())
+                        .build())
                 .setBlockTags(Set.of(BlockTags.LEAVES, BlockTags.IS_HOE_ITEM_DESTRUCTIBLE))
                 .build();
 
         CRYSTAL_FRUIT_LEAVES = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:crystal_fruit_leaves")
                 .setProperties(BlockPropertyTypes.PERSISTENT_BIT, BlockPropertyTypes.UPDATE_BIT)
                 .setBaseComponentSupplier(blockType -> new BlockLeavesBaseComponentImpl(blockType, () -> null, false, false))
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(leavesData))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
-                        BlockStateDefinition.builder()
-                                .geometry(leavesGeometry)
-                                .materials(Materials.builder().any(buildLeavesMI("crystal_fruit_leaves")))
-                                .build()
-                ))
+                .customBlockDefinition(CustomBlockStateDefinition.builder()
+                        .geometry(leavesGeometry)
+                        .materials(Materials.builder().any(buildLeavesMI("crystal_fruit_leaves")).build())
+                        .build())
                 .setBlockTags(Set.of(BlockTags.LEAVES, BlockTags.IS_HOE_ITEM_DESTRUCTIBLE))
                 .build();
 
         BERRY_BUSH = AllayBlockType
-                .builder(BlockBehaviorImpl.class)
+                .builder()
                 .identifier("aether:berry_bush")
                 .setProperties(BlockPropertyTypes.PERSISTENT_BIT, BlockPropertyTypes.UPDATE_BIT)
                 .setBaseComponentSupplier(BlockBerryBushBaseComponentImpl::new)
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(leavesData))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
-                        BlockStateDefinition.builder()
-                                .geometry(leavesGeometry)
-                                .materials(Materials.builder().any(buildLeavesMI("berry_bush")))
-                                .build()
-                ))
+                .customBlockDefinition(CustomBlockStateDefinition.builder()
+                        .geometry(leavesGeometry)
+                        .materials(Materials.builder().any(buildLeavesMI("berry_bush")).build())
+                        .build())
                 .setBlockTags(Set.of(BlockTags.LEAVES, BlockTags.IS_HOE_ITEM_DESTRUCTIBLE))
                 .build();
     }
@@ -493,7 +480,7 @@ public final class AetherBlockTypes {
     private static MaterialInstance buildLeavesMI(String texture) {
         return MaterialInstance.builder()
                 .texture(texture)
-                .renderMethod(BlockStateDefinition.RenderMethod.ALPHA_TEST_TO_OPAQUE)
+                .renderMethod(RenderMethod.ALPHA_TEST_TO_OPAQUE)
                 .ambientOcclusion(true)
                 .faceDimming(true)
                 .build();
@@ -509,21 +496,17 @@ public final class AetherBlockTypes {
                 .lightDampening(0)
                 .build();
 
-        var crossGeometry = BlockStateDefinition.Geometry.builder()
-                .identifier("geometry.aether.cross")
-                .build();
+        var crossGeometry = Geometry.of("geometry.aether.cross");
 
         WHITE_FLOWER = AllayBlockType
                 .builder(BlockSmallFlowerImpl.class)
                 .identifier("aether:white_flower")
                 .setBaseComponentSupplier(BlockSmallFlowerBaseComponentImpl::new)
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(flowerData))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
-                        BlockStateDefinition.builder()
-                                .geometry(crossGeometry)
-                                .materials(Materials.builder().any(buildFlowerMI("white_flower")))
-                                .build()
-                ))
+                .customBlockDefinition(CustomBlockStateDefinition.builder()
+                        .geometry(crossGeometry)
+                        .materials(Materials.builder().any(buildFlowerMI("white_flower")).build())
+                        .build())
                 .setBlockTags(Set.of(BlockTags.PLANT))
                 .build();
 
@@ -532,12 +515,10 @@ public final class AetherBlockTypes {
                 .identifier("aether:purple_flower")
                 .setBaseComponentSupplier(BlockSmallFlowerBaseComponentImpl::new)
                 .addComponent(BlockStateDataComponentImpl.ofGlobalStatic(flowerData))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofConstant(
-                        BlockStateDefinition.builder()
-                                .geometry(crossGeometry)
-                                .materials(Materials.builder().any(buildFlowerMI("purple_flower")))
-                                .build()
-                ))
+                .customBlockDefinition(CustomBlockStateDefinition.builder()
+                        .geometry(crossGeometry)
+                        .materials(Materials.builder().any(buildFlowerMI("purple_flower")).build())
+                        .build())
                 .setBlockTags(Set.of(BlockTags.PLANT))
                 .build();
     }
@@ -545,7 +526,7 @@ public final class AetherBlockTypes {
     private static MaterialInstance buildFlowerMI(String texture) {
         return MaterialInstance.builder()
                 .texture(texture)
-                .renderMethod(BlockStateDefinition.RenderMethod.ALPHA_TEST_SINGLE_SIDED)
+                .renderMethod(RenderMethod.ALPHA_TEST_SINGLE_SIDED)
                 .ambientOcclusion(false)
                 .faceDimming(false)
                 .build();
@@ -560,20 +541,6 @@ public final class AetherBlockTypes {
     }
 
     private static void buildStairs(String id, String texture, float hardness, boolean isStone, Consumer<BlockType<?>> setter) {
-        var definitionGenerator = CustomBlockDefinitionGenerator.of(state -> {
-            var direction = state.getPropertyValue(BlockPropertyTypes.MINECRAFT_CARDINAL_DIRECTION);
-            var half = state.getPropertyValue(BlockPropertyTypes.MINECRAFT_VERTICAL_HALF);
-            return BlockStateDefinition.builder()
-                    .geometry(BlockStateDefinition.Geometry.builder()
-                            .identifier(AetherStairsHelper.geometryIdentifier(direction, half))
-                            .boneVisibility("single", AetherBlockPropertyTypes.STAIRS_SHAPE, AetherStairShape.SINGLE)
-                            .boneVisibility("corner", AetherBlockPropertyTypes.STAIRS_SHAPE, AetherStairShape.CORNER)
-                            .boneVisibility("turn", AetherBlockPropertyTypes.STAIRS_SHAPE, AetherStairShape.TURN)
-                            .build())
-                    .materials(Materials.builder().any(texture))
-                    .build();
-        });
-        definitionGenerator.setRotationOffset(180.0f);
         setter.accept(AllayBlockType
                 .builder(BlockStairsBehaviorImpl.class)
                 .identifier(id)
@@ -592,13 +559,26 @@ public final class AetherBlockTypes {
                             .lightDampening(0)
                             .build();
                 }))
-                .blockDefinitionGenerator(definitionGenerator)
+                .customBlockDefinition(state -> {
+                    var direction = state.getPropertyValue(BlockPropertyTypes.MINECRAFT_CARDINAL_DIRECTION);
+                    var half = state.getPropertyValue(BlockPropertyTypes.MINECRAFT_VERTICAL_HALF);
+                    return CustomBlockStateDefinition.builder()
+                            .geometry(Geometry.builder()
+                                    .identifier(AetherStairsHelper.geometryIdentifier(direction, half))
+                                    .boneVisibility("single", AetherBlockPropertyTypes.STAIRS_SHAPE, AetherStairShape.SINGLE)
+                                    .boneVisibility("corner", AetherBlockPropertyTypes.STAIRS_SHAPE, AetherStairShape.CORNER)
+                                    .boneVisibility("turn", AetherBlockPropertyTypes.STAIRS_SHAPE, AetherStairShape.TURN)
+                                    .build())
+                            .materials(Materials.builder().any(texture).build())
+                            .build();
+                })
+                .customBlockRotationOffset(180.0f)
                 .setBlockTags(isStone ? Set.of(BlockTags.STONE, BlockTags.IS_PICKAXE_ITEM_DESTRUCTIBLE) : Set.of(BlockTags.WOOD, BlockTags.IS_AXE_ITEM_DESTRUCTIBLE))
                 .build());
     }
 
     private static void initSlabs() {
-        var slabGeometry = BlockStateDefinition.Geometry.builder()
+        var slabGeometry = Geometry.builder()
                 .identifier("geometry.aether.slab")
                 .boneVisibility("bottom", BlockPropertyTypes.MINECRAFT_VERTICAL_HALF, MinecraftVerticalHalf.BOTTOM)
                 .boneVisibility("top", BlockPropertyTypes.MINECRAFT_VERTICAL_HALF, MinecraftVerticalHalf.TOP)
@@ -612,7 +592,7 @@ public final class AetherBlockTypes {
     }
 
     private static void buildSlabPair(String slabId, String doubleSlabId, String texture, float hardness, boolean isStone,
-                                      BlockStateDefinition.Geometry slabGeometry) {
+                                      Geometry slabGeometry) {
         // We need holders for the circular reference between slab and double slab
         final BlockType<?>[] slabHolder = new BlockType<?>[1];
         final BlockType<?>[] doubleSlabHolder = new BlockType<?>[1];
@@ -638,12 +618,10 @@ public final class AetherBlockTypes {
                             .lightDampening(0)
                             .build();
                 }))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.of(state -> {
-                    return BlockStateDefinition.builder()
-                            .geometry(slabGeometry)
-                            .materials(Materials.builder().any(texture))
-                            .build();
-                }))
+                .customBlockDefinition(CustomBlockStateDefinition.builder()
+                        .geometry(slabGeometry)
+                        .materials(Materials.builder().any(texture).build())
+                        .build())
                 .setBlockTags(slabTags)
                 .customizeItemType(builder -> builder.setItemTags(isStone ? Set.of() : Set.of(ItemTags.WOODEN_SLABS)))
                 .build();
@@ -658,7 +636,7 @@ public final class AetherBlockTypes {
                                 .hardness(hardness)
                                 .build()
                 ))
-                .blockDefinitionGenerator(CustomBlockDefinitionGenerator.ofTexture(texture))
+                .customBlockDefinition(CustomBlockStateDefinition.ofTexture(texture))
                 .setBlockTags(slabTags)
                 .build();
 

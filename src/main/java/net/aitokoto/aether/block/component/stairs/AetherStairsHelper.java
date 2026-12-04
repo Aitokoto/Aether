@@ -23,9 +23,8 @@ public final class AetherStairsHelper {
 
     private static final Box BOTTOM_HALF = new Box(0, 0, 0, 1, 0.5, 1);
     private static final Box TOP_SOUTH_HALF = new Box(0, 0.5, 0.5, 1, 1, 1);
-    private static final Box TOP_SOUTH_WEST_QUARTER = new Box(0, 0.5, 0.5, 0.5, 1, 1);
-    private static final Box TOP_NORTH_WEST_QUARTER = new Box(0, 0.5, 0, 0.5, 1, 0.5);
     private static final Box TOP_SOUTH_EAST_QUARTER = new Box(0.5, 0.5, 0.5, 1, 1, 1);
+    private static final Box TOP_NORTH_EAST_QUARTER = new Box(0.5, 0.5, 0, 1, 1, 0.5);
 
     private AetherStairsHelper() {
     }
@@ -77,10 +76,10 @@ public final class AetherStairsHelper {
         addBox(builder, transform(BOTTOM_HALF, transformation));
         switch (stairShape) {
             case SINGLE -> addBox(builder, transform(TOP_SOUTH_HALF, transformation));
-            case CORNER -> addBox(builder, transform(TOP_SOUTH_WEST_QUARTER, transformation));
+            case CORNER -> addBox(builder, transform(TOP_SOUTH_EAST_QUARTER, transformation));
             case TURN -> {
-                addBox(builder, transform(TOP_NORTH_WEST_QUARTER, transformation));
-                addBox(builder, transform(TOP_SOUTH_EAST_QUARTER, transformation));
+                addBox(builder, transform(TOP_SOUTH_HALF, transformation));
+                addBox(builder, transform(TOP_NORTH_EAST_QUARTER, transformation));
             }
         }
         return builder.build();
@@ -300,7 +299,7 @@ public final class AetherStairsHelper {
     }
 
     private static int horizontalRotation(MinecraftCardinalDirection direction) {
-        return switch (geometryDirection(direction)) {
+        return switch (direction) {
             case NORTH -> 0;
             case EAST -> 270;
             case SOUTH -> 180;

@@ -1,6 +1,7 @@
 package net.aitokoto.aether.world.feature.tree;
 
 import net.aitokoto.aether.block.AetherBlockTypes;
+import org.allaymc.api.block.data.BlockTags;
 import org.allaymc.api.block.type.BlockState;
 import org.allaymc.api.utils.identifier.Identifier;
 import org.allaymc.api.world.feature.WorldFeatureContext;
@@ -35,6 +36,8 @@ public class GoldenOakTreeFeature extends TreeWorldFeature {
             return false;
         }
 
+        placeDirtUnder(context, x, y - 1, z);
+
         for (int i = 0; i < TREE_HEIGHT; i++) {
             if (i > 4 && random.nextInt(3) > 0 && i < 9) {
                 int slant = i / 4 - 1;
@@ -44,12 +47,12 @@ public class GoldenOakTreeFeature extends TreeWorldFeature {
         }
 
         int attachY = y + TREE_HEIGHT;
-        double threshold = 12 + random.nextInt(5);
         for (int dy = 1; dy >= -6; dy--) {
             for (int dx = -CANOPY_RADIUS; dx <= CANOPY_RADIUS; dx++) {
                 for (int dz = -CANOPY_RADIUS; dz <= CANOPY_RADIUS; dz++) {
-                    double dist = dx * dx + (dy + 2) * (dy + 2) + dz * dz;
-                    if (dist <= threshold) {
+                    // Roll per-block threshold matching JE GoldenOakFoliagePlacer.shouldSkipLocation
+                    int distSq = dx * dx + (dy + 2) * (dy + 2) + dz * dz;
+                    if (distSq <= 12 + random.nextInt(5)) {
                         placeLeavesIfValid(context, x + dx, attachY + dy, z + dz);
                     }
                 }
@@ -57,6 +60,20 @@ public class GoldenOakTreeFeature extends TreeWorldFeature {
         }
 
         return true;
+    }
+
+    @Override
+    protected void placeDirtUnder(WorldFeatureContext context, int x, int y, int z) {
+        if (context.getBlockState(x, y, z).getBlockType() == AetherBlockTypes.AETHER_GRASS_BLOCK) {
+            context.setBlockState(x, y, z, AetherBlockTypes.AETHER_DIRT.getDefaultState());
+            return;
+        }
+        super.placeDirtUnder(context, x, y, z);
+    }
+
+    @Override
+    protected boolean validTreePos(WorldFeatureContext context, int x, int y, int z) {
+        return super.validTreePos(context, x, y, z) || context.getBlockState(x, y, z).getBlockType().hasBlockTag(BlockTags.LEAVES);
     }
 
     private void placeBranch(WorldFeatureContext context, int bx, int by, int bz,

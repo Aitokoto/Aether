@@ -3,9 +3,10 @@ package net.aitokoto.aether.world.generator.noiser;
 import net.aitokoto.aether.block.AetherBlockTypes;
 import net.aitokoto.aether.world.generator.AetherGeneratorUtil;
 import net.aitokoto.aether.world.noise.BlendedNoiseSampler;
-import net.aitokoto.aether.world.noise.SimplexNoise;
+import net.aitokoto.aether.world.noise.NormalNoiseSampler;
 import org.allaymc.api.block.type.BlockState;
 import org.allaymc.api.block.type.BlockTypes;
+import org.allaymc.api.world.biome.BiomeType;
 import org.allaymc.api.world.chunk.UnsafeChunk;
 import org.allaymc.api.world.generator.context.NoiseContext;
 import org.allaymc.api.world.generator.function.Noiser;
@@ -28,7 +29,6 @@ public class AetherTerrainNoiser implements Noiser {
 
     private static final int MIN_Y = 0;
     private static final int MAX_Y = 128;
-    private static final int BASE_SURFACE_DEPTH = 2;
 
     // MCJE skylands grid: size_horizontal=2 -> 8 blocks, size_vertical=1 -> 4 blocks
     private static final int GRID_XZ = 8;
@@ -38,14 +38,15 @@ public class AetherTerrainNoiser implements Noiser {
     private static final int GRID_D = 16 / GRID_XZ + 1; // 3
 
     private BlendedNoiseSampler terrainNoise;
-    private SimplexNoise surfaceDepthNoise;
+    private NormalNoiseSampler surfaceDepthNoise;
     private AetherBiomeSampler biomeSampler;
 
     @Override
     public void init(String preset) {
         long seed = AetherGeneratorUtil.parseSeed(preset);
         this.terrainNoise = new BlendedNoiseSampler(seed, 0.25, 0.25, 80.0, 160.0, 8.0);
-        this.surfaceDepthNoise = new SimplexNoise(seed + 6666L);
+        // Matches MCJE minecraft:surface noise parameters (firstOctave=-6, amplitudes=[1, 1, 1])
+        this.surfaceDepthNoise = new NormalNoiseSampler(seed + 6666L, -6, 1.0, 1.0, 1.0);
         this.biomeSampler = new AetherBiomeSampler(seed);
     }
 
@@ -62,14 +63,17 @@ public class AetherTerrainNoiser implements Noiser {
         BlockState dirt = AetherBlockTypes.AETHER_DIRT.getDefaultState();
         BlockState air = BlockTypes.AIR.getDefaultState();
 
-        // Step 1: Sample noise on grid points
+        // Step 1: Sample noise on grid points and biomes on MCJE's 4x4 quart grid
         double[][][] densityGrid = sampleDensityGrid(worldBaseX, worldBaseZ);
+        BiomeType[][] quartBiomes = sampleQuartBiomes(worldBaseX, worldBaseZ);
+        int dimMinHeight = chunk.getDimensionType().getMinHeight();
+        int dimMaxHeight = chunk.getDimensionType().getMaxHeight();
 
         // Step 2: Interpolate and fill terrain
         for (int localX = 0; localX < 16; localX++) {
             for (int localZ = 0; localZ < 16; localZ++) {
-                var biome = this.biomeSampler.sample(worldBaseX + localX, worldBaseZ + localZ);
-                for (int y = chunk.getDimensionType().getMinHeight(); y <= chunk.getDimensionType().getMaxHeight(); y++) {
+                var biome = quartBiomes[localX >> 2][localZ >> 2];
+                for (int y = dimMinHeight; y <= dimMaxHeight; y++) {
                     chunk.setBiome(localX, y, localZ, biome);
                 }
 
@@ -193,9 +197,21 @@ public class AetherTerrainNoiser implements Noiser {
         }
     }
 
+    private BiomeType[][] sampleQuartBiomes(int worldBaseX, int worldBaseZ) {
+        BiomeType[][] biomes = new BiomeType[4][4];
+        for (int qx = 0; qx < 4; qx++) {
+            int blockX = worldBaseX + (qx << 2);
+            for (int qz = 0; qz < 4; qz++) {
+                int blockZ = worldBaseZ + (qz << 2);
+                biomes[qx][qz] = this.biomeSampler.sample(blockX, blockZ);
+            }
+        }
+        return biomes;
+    }
+
     private int sampleSurfaceDepth(int worldX, int worldZ) {
-        double noise = this.surfaceDepthNoise.noise(worldX * 0.0625, worldZ * 0.0625, 0.0);
-        int extraDepth = (int) Math.floor((noise + 1.0) * 1.5);
-        return BASE_SURFACE_DEPTH + Math.max(0, Math.min(2, extraDepth));
+        // Matches MCJE SurfaceSystem.getSurfaceDepth: (int)(noise * 2.75 + 3.0 + rand * 0.25)
+        double noise = this.surfaceDepthNoise.sample(worldX, 0.0, worldZ);
+        return Math.max(1, (int) Math.floor(noise * 2.75 + 3.0));
     }
 }

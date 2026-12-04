@@ -114,9 +114,8 @@ public class BottomAercloudNoiser implements Noiser {
             int width = random.nextInt(4) + 3 * LARGE_CLOUD_SIZE;
             int height = 2;
             int length = random.nextInt(4) + 3 * LARGE_CLOUD_SIZE;
-            int threshold = 4 * LARGE_CLOUD_SIZE + random.nextInt(2);
 
-            placeLargeAercloudBlob(chunk, worldBaseX, worldBaseZ, x, y, z, width, height, length, threshold, aercloud);
+            placeLargeAercloudBlob(chunk, worldBaseX, worldBaseZ, x, y, z, width, height, length, random, aercloud);
         }
     }
 
@@ -130,19 +129,19 @@ public class BottomAercloudNoiser implements Noiser {
             int width,
             int height,
             int length,
-            int threshold,
+            Random random,
             BlockState aercloud
     ) {
         for (int x = originX; x < originX + width; x++) {
-            if (x < worldBaseX || x >= worldBaseX + 16) continue;
-
             for (int y = originY; y < originY + height; y++) {
-                if (y < MIN_Y || y >= MAX_Y) continue;
-
                 for (int z = originZ; z < originZ + length; z++) {
-                    if (z < worldBaseZ || z >= worldBaseZ + 16) continue;
-
+                    // Roll per-block jitter identically to JE LargeAercloudStructure so RNG stays
+                    // chunk-independent across chunk boundaries.
+                    int threshold = 4 * LARGE_CLOUD_SIZE + random.nextInt(2);
                     if (Math.abs(x - originX) + Math.abs(y - originY) + Math.abs(z - originZ) >= threshold) continue;
+                    if (x < worldBaseX || x >= worldBaseX + 16) continue;
+                    if (y < MIN_Y || y >= MAX_Y) continue;
+                    if (z < worldBaseZ || z >= worldBaseZ + 16) continue;
 
                     int localX = x - worldBaseX;
                     int localZ = z - worldBaseZ;

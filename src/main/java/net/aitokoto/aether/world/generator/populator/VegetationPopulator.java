@@ -62,7 +62,8 @@ public class VegetationPopulator extends AetherPopulatorBase {
 
         generateLayeredPatches(context, baseX, baseZ, random,
                 1, 8, GRASS_PATCH_TRIES, PATCH_XZ_SPREAD, PATCH_Y_SPREAD,
-                AetherBlockTypes.BERRY_BUSH.getDefaultState(), null);
+                AetherBlockTypes.BERRY_BUSH.getDefaultState()
+                        .setPropertyValue(BlockPropertyTypes.PERSISTENT_BIT, true), null);
 
         return true;
     }

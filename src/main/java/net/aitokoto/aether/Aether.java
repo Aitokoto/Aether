@@ -26,7 +26,7 @@ public class Aether extends Plugin {
         AetherBlockTypes.init();
         AetherEntityTypes.init();
         AetherWorldGeneration.init();
-        pluginLogger.info("Aether blocks, entities and world generator registered!");
+        pluginLogger.info("Aether blocks, entities, dimension and world generator registered!");
     }
 
     @Override

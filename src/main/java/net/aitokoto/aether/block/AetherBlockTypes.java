@@ -258,6 +258,8 @@ public final class AetherBlockTypes {
                 .culling("aether:culling.aercloud")
                 .build();
 
+        var aercloudTags = Set.of(BlockTags.NO_HORIZONTAL_CONNECTION_SUPPORT);
+
         COLD_AERCLOUD = AllayBlockType
                 .builder()
                 .identifier("aether:cold_aercloud")
@@ -267,6 +269,7 @@ public final class AetherBlockTypes {
                         .geometry(aercloudGeometry)
                         .materials(Materials.builder().any(buildAercloudMI("cold_aercloud")).build())
                         .build())
+                .setBlockTags(aercloudTags)
                 .build();
 
         GOLDEN_AERCLOUD = AllayBlockType
@@ -278,6 +281,7 @@ public final class AetherBlockTypes {
                         .geometry(aercloudGeometry)
                         .materials(Materials.builder().any(buildAercloudMI("golden_aercloud")).build())
                         .build())
+                .setBlockTags(aercloudTags)
                 .build();
 
         BLUE_AERCLOUD = AllayBlockType
@@ -293,6 +297,7 @@ public final class AetherBlockTypes {
                         .geometry(aercloudGeometry)
                         .materials(Materials.builder().any(buildAercloudMI("blue_aercloud")).build())
                         .build())
+                .setBlockTags(aercloudTags)
                 .build();
     }
 

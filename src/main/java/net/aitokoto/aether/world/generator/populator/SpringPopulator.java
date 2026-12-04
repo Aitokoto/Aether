@@ -27,9 +27,10 @@ public class SpringPopulator extends AetherPopulatorBase {
 
         var random = createFeatureRandom(chunkX, chunkZ, SPRING_SALT);
 
+        int maxSpringY = Math.min(128, getDimensionMaxY(context) - 1);
         for (int i = 0; i < 30; i++) {
             int x = baseX + random.nextInt(16);
-            int y = 8 + random.nextInt(120);
+            int y = sampleInclusive(random, 8, maxSpringY);
             int z = baseZ + random.nextInt(16);
 
             if (!isSpringValidBlock(context.getBlockState(x, y + 1, z))) continue;

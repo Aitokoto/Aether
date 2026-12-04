@@ -1,6 +1,7 @@
 package net.aitokoto.aether.world.feature.tree;
 
 import net.aitokoto.aether.block.AetherBlockTypes;
+import org.allaymc.api.block.data.BlockTags;
 import org.allaymc.api.block.type.BlockState;
 import org.allaymc.api.utils.identifier.Identifier;
 import org.allaymc.api.world.feature.WorldFeatureContext;
@@ -47,6 +48,10 @@ public class CrystalTreeFeature extends TreeWorldFeature {
             return false;
         }
 
+        if (requireGround) {
+            placeDirtUnder(context, x, y - 1, z);
+        }
+
         for (int dy = 0; dy < TREE_HEIGHT; dy++) {
             placeLog(context, x, y + dy, z);
         }
@@ -63,6 +68,20 @@ public class CrystalTreeFeature extends TreeWorldFeature {
         placeRowCrystal(context, x, y + 3, z, 1, random);
         placeRowCrystal(context, x, y + 2, z, 2, random);
         return true;
+    }
+
+    @Override
+    protected void placeDirtUnder(WorldFeatureContext context, int x, int y, int z) {
+        if (context.getBlockState(x, y, z).getBlockType() == AetherBlockTypes.AETHER_GRASS_BLOCK) {
+            context.setBlockState(x, y, z, AetherBlockTypes.AETHER_DIRT.getDefaultState());
+            return;
+        }
+        super.placeDirtUnder(context, x, y, z);
+    }
+
+    @Override
+    protected boolean validTreePos(WorldFeatureContext context, int x, int y, int z) {
+        return super.validTreePos(context, x, y, z) || context.getBlockState(x, y, z).getBlockType().hasBlockTag(BlockTags.LEAVES);
     }
 
     private void placeCrossArms(WorldFeatureContext context, int x, int y, int z) {

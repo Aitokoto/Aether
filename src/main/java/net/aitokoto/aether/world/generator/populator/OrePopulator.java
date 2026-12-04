@@ -2,6 +2,7 @@ package net.aitokoto.aether.world.generator.populator;
 
 import net.aitokoto.aether.block.AetherBlockTypes;
 import org.allaymc.api.block.type.BlockState;
+import org.allaymc.api.block.type.BlockTypes;
 import org.allaymc.api.world.generator.context.PopulateContext;
 
 /**
@@ -25,26 +26,26 @@ public class OrePopulator extends AetherPopulatorBase {
 
         var random = createFeatureRandom(chunkX, chunkZ, ORE_SALT);
 
-        // Aether Dirt ore: size=33, count=20, Y=0-128
-        generateOrePass(context, baseX, baseZ, AetherBlockTypes.AETHER_DIRT.getDefaultState(), 33, 20, 0, 128, random);
+        // Aether Dirt ore: size=33, count=20, Y=0..128 uniform, discardOnAir=0.0
+        generateOrePass(context, baseX, baseZ, AetherBlockTypes.AETHER_DIRT.getDefaultState(), 33, 20, 0, 128, 0.0f, random);
 
-        // Icestone ore: size=32, count=10, Y=0-128
-        generateOrePass(context, baseX, baseZ, AetherBlockTypes.ICESTONE.getDefaultState(), 32, 10, 0, 128, random);
+        // Icestone ore: size=32, count=10, Y=0..128 uniform, discardOnAir=0.0
+        generateOrePass(context, baseX, baseZ, AetherBlockTypes.ICESTONE.getDefaultState(), 32, 10, 0, 128, 0.0f, random);
 
-        // Ambrosium ore: size=16, count=20, Y=0-128
-        generateOrePass(context, baseX, baseZ, AetherBlockTypes.AMBROSIUM_ORE.getDefaultState(), 16, 20, 0, 128, random);
+        // Ambrosium ore: size=16, count=20, Y=0..128 uniform, discardOnAir=0.0
+        generateOrePass(context, baseX, baseZ, AetherBlockTypes.AMBROSIUM_ORE.getDefaultState(), 16, 20, 0, 128, 0.0f, random);
 
-        // Zanite ore: size=5, count=14, Y=0-75
-        generateOrePass(context, baseX, baseZ, AetherBlockTypes.ZANITE_ORE.getDefaultState(), 5, 14, 0, 75, random);
+        // Zanite ore: size=5, count=14, Y=0..75 uniform, discardOnAir=0.5
+        generateOrePass(context, baseX, baseZ, AetherBlockTypes.ZANITE_ORE.getDefaultState(), 5, 14, 0, 75, 0.5f, random);
 
-        // Buried gravitite: size=3, count=5, Y=0-74
-        generateOrePass(context, baseX, baseZ, AetherBlockTypes.GRAVITITE_ORE.getDefaultState(), 3, 5, 0, 74, random);
+        // Buried gravitite: size=3, count=5, Y=0..74 uniform, discardOnAir=0.5
+        generateOrePass(context, baseX, baseZ, AetherBlockTypes.GRAVITITE_ORE.getDefaultState(), 3, 5, 0, 74, 0.5f, random);
 
-        // Exposed gravitite: size=4, count=7, triangle-distributed Y up to 74
+        // Exposed gravitite: size=4, count=7, triangle(-58, 74) peaking at Y=8, discardOnAir=0.0
         for (int i = 0; i < 7; i++) {
-            int y = triangleY(random, 74);
+            int y = sampleTriangle(random, -58, 74);
             generateOreVein(context, baseX + random.nextInt(16), y,
-                    baseZ + random.nextInt(16), AetherBlockTypes.GRAVITITE_ORE.getDefaultState(), 4, random);
+                    baseZ + random.nextInt(16), AetherBlockTypes.GRAVITITE_ORE.getDefaultState(), 4, 0.0f, random);
         }
 
         return true;
@@ -52,22 +53,16 @@ public class OrePopulator extends AetherPopulatorBase {
 
     private void generateOrePass(PopulateContext context, int baseX, int baseZ,
                                   BlockState ore, int size, int count, int minY, int maxY,
-                                  java.util.Random random) {
-        int range = maxY - minY;
+                                  float discardChanceOnAirExposure, java.util.Random random) {
         for (int i = 0; i < count; i++) {
-            int y = minY + (range > 0 ? random.nextInt(range) : 0);
+            int y = sampleInclusive(random, minY, maxY);
             generateOreVein(context, baseX + random.nextInt(16), y,
-                    baseZ + random.nextInt(16), ore, size, random);
+                    baseZ + random.nextInt(16), ore, size, discardChanceOnAirExposure, random);
         }
     }
 
-    /** Triangle-distributed Y in [0, maxY]: biased toward the middle. */
-    private int triangleY(java.util.Random random, int maxY) {
-        return (int) ((random.nextFloat() + random.nextFloat()) * 0.5f * maxY);
-    }
-
     private void generateOreVein(PopulateContext context, int x, int y, int z,
-                                 BlockState ore, int size, java.util.Random random) {
+                                 BlockState ore, int size, float discardChanceOnAirExposure, java.util.Random random) {
         float angle = random.nextFloat() * (float) Math.PI;
         double x1 = x + Math.sin(angle) * size / 8.0;
         double x2 = x - Math.sin(angle) * size / 8.0;
@@ -102,11 +97,31 @@ public class OrePopulator extends AetherPopulatorBase {
                         if (dx * dx + dy * dy + dz * dz >= 1.0) continue;
                         BlockState existing = context.getBlockState(bx, by, bz);
                         if (existing.getBlockType() == AetherBlockTypes.HOLYSTONE) {
-                            context.setBlockState(bx, by, bz, ore);
+                            if (discardChanceOnAirExposure <= 0.0f
+                                    || !isAdjacentToAir(context, bx, by, bz)
+                                    || random.nextFloat() >= discardChanceOnAirExposure) {
+                                context.setBlockState(bx, by, bz, ore);
+                            }
                         }
                     }
                 }
             }
         }
+    }
+
+    private boolean isAdjacentToAir(PopulateContext context, int x, int y, int z) {
+        return isAir(context, x - 1, y, z)
+                || isAir(context, x + 1, y, z)
+                || isAir(context, x, y - 1, z)
+                || isAir(context, x, y + 1, z)
+                || isAir(context, x, y, z - 1)
+                || isAir(context, x, y, z + 1);
+    }
+
+    private boolean isAir(PopulateContext context, int x, int y, int z) {
+        if (y < getDimensionMinY(context) || y > getDimensionMaxY(context)) {
+            return true;
+        }
+        return context.getBlockState(x, y, z).getBlockType() == BlockTypes.AIR;
     }
 }

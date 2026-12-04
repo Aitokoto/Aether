@@ -43,7 +43,7 @@ public class AercloudPopulator extends AetherPopulatorBase {
 
         // Golden Aercloud: Y=96-128, 1/75 chance, 4 segments
         if (random.nextInt(75) == 0) {
-            generateAercloud(context, baseX + random.nextInt(16), sampleInclusive(random, 96, MAX_Y),
+            generateAercloud(context, baseX + random.nextInt(16), sampleInclusive(random, 96, 128),
                     baseZ + random.nextInt(16), AetherBlockTypes.GOLDEN_AERCLOUD.getDefaultState(), 4, random);
         }
 
@@ -57,6 +57,8 @@ public class AercloudPopulator extends AetherPopulatorBase {
         int posY = originY;
         int posZ = originZ + (direction ? 8 : 0) - random.nextInt(8);
 
+        int minY = getDimensionMinY(context);
+        int maxY = getDimensionMaxY(context);
         for (int amount = 0; amount < bounds; amount++) {
             int xOffset = random.nextInt(2);
             int yOffset = random.nextBoolean() ? random.nextInt(3) - 1 : 0;
@@ -79,7 +81,7 @@ public class AercloudPopulator extends AetherPopulatorBase {
             for (int x = posX; x < posX + xLen; x++) {
                 for (int y = posY; y < posY + yLen; y++) {
                     for (int z = posZ; z < posZ + zLen; z++) {
-                        if (y < MIN_Y || y > MAX_Y) continue;
+                        if (y < minY || y > maxY) continue;
                         if (Math.abs(x - posX) + Math.abs(y - posY) + Math.abs(z - posZ) < 4 + random.nextInt(2)) {
                             if (context.getBlockState(x, y, z).getBlockType() == BlockTypes.AIR) {
                                 context.setBlockState(x, y, z, aercloud);

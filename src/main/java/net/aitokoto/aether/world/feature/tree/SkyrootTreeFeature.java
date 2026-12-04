@@ -1,6 +1,7 @@
 package net.aitokoto.aether.world.feature.tree;
 
 import net.aitokoto.aether.block.AetherBlockTypes;
+import org.allaymc.api.block.data.BlockTags;
 import org.allaymc.api.block.type.BlockState;
 import org.allaymc.api.utils.identifier.Identifier;
 import org.allaymc.api.world.feature.WorldFeatureContext;
@@ -51,6 +52,20 @@ public class SkyrootTreeFeature extends TreeWorldFeature {
 
         placeSkyrootFoliage(context, x, y + maxFreeTreeHeight, z, random);
         return true;
+    }
+
+    @Override
+    protected void placeDirtUnder(WorldFeatureContext context, int x, int y, int z) {
+        if (context.getBlockState(x, y, z).getBlockType() == AetherBlockTypes.AETHER_GRASS_BLOCK) {
+            context.setBlockState(x, y, z, AetherBlockTypes.AETHER_DIRT.getDefaultState());
+            return;
+        }
+        super.placeDirtUnder(context, x, y, z);
+    }
+
+    @Override
+    protected boolean isFree(WorldFeatureContext context, int x, int y, int z) {
+        return super.isFree(context, x, y, z) || context.getBlockState(x, y, z).getBlockType().hasBlockTag(BlockTags.LEAVES);
     }
 
     private int calculateSkyrootHeight(RandomGenerator random) {

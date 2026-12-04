@@ -35,6 +35,25 @@ abstract class AetherPopulatorBase implements Populator {
         return min + random.nextInt(max - min + 1);
     }
 
+    /**
+     * Triangle-distributed integer in [{@code min}, {@code max}] inclusive,
+     * matching MCJE's {@code TrapezoidHeight} with plateau 0 (peaked at the midpoint).
+     */
+    protected int sampleTriangle(Random random, int min, int max) {
+        int span = max - min;
+        int half1 = span / 2;
+        int half2 = span - half1;
+        return min + random.nextInt(half1 + 1) + random.nextInt(half2 + 1);
+    }
+
+    protected int getDimensionMinY(PopulateContext context) {
+        return context.getCurrentChunk().getDimensionType().getMinHeight();
+    }
+
+    protected int getDimensionMaxY(PopulateContext context) {
+        return context.getCurrentChunk().getDimensionType().getMaxHeight();
+    }
+
     protected boolean isAercloud(Object blockType) {
         return blockType == AetherBlockTypes.COLD_AERCLOUD ||
                blockType == AetherBlockTypes.BLUE_AERCLOUD ||
@@ -147,7 +166,7 @@ abstract class AetherPopulatorBase implements Populator {
     // ---- Fluid scheduling ----
 
     protected void scheduleFluidUpdate(PopulateContext context, int x, int y, int z) {
-        if (y < MIN_Y || y > MAX_Y) return;
+        if (y < getDimensionMinY(context) || y > getDimensionMaxY(context)) return;
         var chunk = (x >> 4) == context.getCurrentChunk().getX() && (z >> 4) == context.getCurrentChunk().getZ()
                 ? context.getCurrentChunk()
                 : context.getChunkSource().getChunk(x >> 4, z >> 4);

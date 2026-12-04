@@ -20,8 +20,8 @@ public final class AetherBiomeSampler {
 
     public AetherBiomeSampler(long seed) {
         this.shiftNoise = new NormalNoiseSampler(seed + 0x28_61_4DL, -3, 1.0, 1.0, 1.0, 0.0);
-        this.temperatureNoise = new NormalNoiseSampler(seed + 0x70_11_5BL, -8, 1.5, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0);
-        this.vegetationNoise = new NormalNoiseSampler(seed + 0x7F_26_89L, -7, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+        this.temperatureNoise = new NormalNoiseSampler(seed + 0x70_11_5BL, -8, 1.5, 0.0, 1.0, 0.0, 0.0, 0.0);
+        this.vegetationNoise = new NormalNoiseSampler(seed + 0x7F_26_89L, -7, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0);
     }
 
     public BiomeType sample(int blockX, int blockZ) {

@@ -119,7 +119,8 @@ public class LakePopulator extends AetherPopulatorBase {
                     int wx = cx - 8 + lx;
                     int wy = originY + ly - 1;
                     int wz = cz - 8 + lz;
-                    if (context.getBlockState(wx, wy, wz).getBlockType() == AetherBlockTypes.AETHER_DIRT) {
+                    if (context.getBlockState(wx, wy, wz).getBlockType() == AetherBlockTypes.AETHER_DIRT
+                            && isExposedToSky(context, wx, wy + 1, wz)) {
                         context.setBlockState(wx, wy, wz, grassTop);
                     }
                 }
@@ -130,7 +131,21 @@ public class LakePopulator extends AetherPopulatorBase {
     }
 
     private boolean isLakeBoundarySolid(BlockState state) {
-        return !isIgnoredOceanFloorBlock(state);
+        var type = state.getBlockType();
+        if (type == BlockTypes.WATER) {
+            return true;
+        }
+        return state.getBlockStateData().isSolid() && !isAercloud(type);
+    }
+
+    private boolean isExposedToSky(PopulateContext context, int x, int startY, int z) {
+        for (int y = startY; y <= MAX_Y; y++) {
+            var state = context.getBlockState(x, y, z);
+            if (state.getBlockStateData().lightDampening() > 0 && !isAercloud(state.getBlockType())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private boolean canReplaceLakeBlock(BlockState state) {
